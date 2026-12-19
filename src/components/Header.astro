@@ -14,7 +14,7 @@ import { urlFor } from "../utils/urlFor";
 import HeaderLink from "./partial/HeaderLink.astro";
 import RssBtn from "./partial/RssBtn";
 import SearchBtn from "./partial/SearchBtn";
-import ThemeBtn from "./partial/ThemeBtn";
+import ThemeBtn from "./partial/ThemeBtn.astro";
 import SearchBox from "./partial/SearchBox";
 
 type Props = {
@@ -46,7 +46,7 @@ const { title = SITE.title, cover } = Astro.props;
   <nav id="sub-nav" aria-label="Secondary navigation">
     <RssBtn client:load href={urlFor("rss.xml")} className="nav-icon" />
     <SearchBtn client:load className="nav-icon" />
-    <ThemeBtn client:load className="nav-icon" />
+    <ThemeBtn className="nav-icon" />
   </nav>
   {
     TRIANGLE_BADGE.enable && (
@@ -181,6 +181,7 @@ const { title = SITE.title, cover } = Astro.props;
   }
 
   :global(.nav-icon) {
+    box-sizing: content-box;
     color: var(--red-0);
     opacity: 0.8;
     text-decoration: none;

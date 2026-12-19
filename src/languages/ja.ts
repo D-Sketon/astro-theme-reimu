@@ -17,6 +17,7 @@ export default {
   share: "共有",
   powered_by: "Powered by",
   rss_feed: "RSSフィード",
+  theme_toggle: "カラーテーマを切り替え",
   category: "カテゴリ",
   tag: "タグ",
   toc: "見出し",

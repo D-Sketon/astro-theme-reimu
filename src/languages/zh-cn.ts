@@ -17,6 +17,7 @@ export default {
   share: "分享",
   powered_by: "基于",
   rss_feed: "RSS 订阅",
+  theme_toggle: "切换颜色主题",
   category: "目录",
   tag: "标签",
   toc: "文章目录",

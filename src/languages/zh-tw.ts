@@ -17,6 +17,7 @@ export default {
   share: "Share",
   powered_by: "基於",
   rss_feed: "RSS Feed",
+  theme_toggle: "切換色彩主題",
   category: "Category",
   tag: "Tag",
   toc: "文章目錄",

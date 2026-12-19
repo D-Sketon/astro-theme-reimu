@@ -2,59 +2,94 @@
   if (!window.__reimuThemeInitialized) {
     window.__reimuThemeInitialized = true;
 
-    function applyTheme() {
-      let storedTheme = "auto";
-      try {
-        storedTheme = JSON.parse(
-          window.localStorage.getItem("theme") ?? '"auto"'
-        );
-      } catch {
-        storedTheme = "auto";
-      }
-      if (
-        storedTheme !== "auto" &&
-        storedTheme !== "light" &&
-        storedTheme !== "dark"
-      ) {
-        storedTheme = "auto";
-      }
+    const THEME_KEY = "theme";
+    const themes = ["auto", "light", "dark"];
+    const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
 
-      let presetTheme;
-      if (storedTheme === "auto") {
-        presetTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
+    const readTheme = () => {
+      try {
+        const stored = JSON.parse(
+          window.localStorage.getItem(THEME_KEY) ?? '"auto"'
+        );
+        if (themes.includes(stored)) return stored;
+      } catch {}
+      return "auto";
+    };
+
+    const resolveTheme = (theme) =>
+      theme === "auto" ? (mediaQuery.matches ? "dark" : "light") : theme;
+
+    const applyTheme = (theme = readTheme()) => {
+      const root = document.documentElement;
+      const colorMode = resolveTheme(theme);
+
+      root.dataset.themeMode = theme;
+      if (colorMode === "dark") {
+        root.dataset.theme = "dark";
       } else {
-        presetTheme = storedTheme;
+        delete root.dataset.theme;
       }
-      if (presetTheme === "dark") {
-        document.documentElement.setAttribute("data-theme", "dark");
-        document.documentElement.style.colorScheme = "dark";
-      } else {
-        document.documentElement.removeAttribute("data-theme");
-        document.documentElement.style.colorScheme = "light";
-      }
-    }
+      root.style.colorScheme = colorMode;
+    };
+
+    const emitTheme = (theme) => {
+      document.body?.dispatchEvent(
+        new CustomEvent("theme-set", { detail: { theme } })
+      );
+    };
+
+    const setTheme = (theme) => {
+      try {
+        window.localStorage.setItem(THEME_KEY, JSON.stringify(theme));
+      } catch {}
+      applyTheme(theme);
+      emitTheme(theme);
+    };
 
     applyTheme();
 
-    document.addEventListener("astro:before-swap", (ev) => {
-      const currentTheme = document.documentElement.getAttribute("data-theme");
-      const currentColorScheme = document.documentElement.style.colorScheme;
+    document.addEventListener("click", (event) => {
+      const button =
+        event.target instanceof Element &&
+        event.target.closest("[data-theme-toggle]");
+      if (!button) return;
 
-      if (currentTheme) {
-        ev.newDocument.documentElement.setAttribute(
-          "data-theme",
-          currentTheme
-        );
-      } else {
-        ev.newDocument.documentElement.removeAttribute("data-theme");
-      }
-      if (currentColorScheme) {
-        ev.newDocument.documentElement.style.colorScheme = currentColorScheme;
-      }
+      const current = document.documentElement.dataset.themeMode ?? "auto";
+      setTheme(
+        current === "auto" ? "light" : current === "light" ? "dark" : "auto"
+      );
     });
 
-    document.addEventListener("astro:page-load", applyTheme);
+    mediaQuery.addEventListener("change", () => {
+      if (document.documentElement.dataset.themeMode !== "auto") return;
+      applyTheme("auto");
+      emitTheme("auto");
+    });
+
+    window.addEventListener("storage", (event) => {
+      if (event.key !== THEME_KEY && event.key !== null) return;
+      const theme = readTheme();
+      applyTheme(theme);
+      emitTheme(theme);
+    });
+
+    document.addEventListener("astro:before-swap", (event) => {
+      const currentRoot = document.documentElement;
+      const newRoot = event.newDocument.documentElement;
+
+      for (const attr of ["data-theme", "data-theme-mode"]) {
+        const value = currentRoot.getAttribute(attr);
+        if (value) {
+          newRoot.setAttribute(attr, value);
+        } else {
+          newRoot.removeAttribute(attr);
+        }
+      }
+      newRoot.style.colorScheme = currentRoot.style.colorScheme;
+    });
+
+    document.addEventListener("astro:page-load", () => {
+      applyTheme();
+    });
   }
 </script>

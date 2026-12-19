@@ -1,0 +1,61 @@
+---
+import { Icon } from "astro-icon/components";
+
+import { __ } from "../../utils/i18n";
+
+type Props = {
+  className?: string;
+};
+
+const { className } = Astro.props;
+const themeToggleLabel = __("theme_toggle");
+---
+
+<button
+  type="button"
+  class:list={["theme-toggle", className]}
+  data-theme-toggle
+  aria-label={themeToggleLabel}
+  title={themeToggleLabel}
+>
+  <span class="theme-icon theme-icon-auto" aria-hidden="true">
+    <Icon name="fa6-solid:circle-half-stroke" size={14} />
+  </span>
+  <span class="theme-icon theme-icon-light" aria-hidden="true">
+    <Icon name="fa6-solid:sun" size={14} />
+  </span>
+  <span class="theme-icon theme-icon-dark" aria-hidden="true">
+    <Icon name="fa6-solid:moon" size={14} />
+  </span>
+</button>
+
+<style is:global>
+  .theme-toggle {
+    box-sizing: content-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 20px 15px;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    line-height: 0;
+    appearance: none;
+  }
+
+  .theme-icon {
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html[data-theme-mode="auto"] .theme-icon-auto,
+  html:not([data-theme-mode]) .theme-icon-auto,
+  html[data-theme-mode="light"] .theme-icon-light,
+  html[data-theme-mode="dark"] .theme-icon-dark {
+    display: inline-flex;
+  }
+</style>

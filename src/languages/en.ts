@@ -17,6 +17,7 @@ export default {
   share: "Share",
   powered_by: "Powered by",
   rss_feed: "RSS Feed",
+  theme_toggle: "Toggle color theme",
   category: "Category",
   tag: "Tag",
   toc: "Contents",
