@@ -170,16 +170,16 @@
   .katex-html {
     padding: 4px;
 
-    .base {
+    .katex-base {
       margin: 0 auto;
     }
   }
 
-  .katex-html:has(span.tag) {
+  .katex-html:has(span.katex-tag) {
     display: flex !important;
   }
 
-  .katex-display>.katex>.katex-html>.tag {
+  .katex-display>.katex>.katex-html>.katex-tag {
     position: relative !important;
     float: right;
     margin-left: 0.25rem;
