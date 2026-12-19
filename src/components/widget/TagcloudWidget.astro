@@ -1,23 +1,9 @@
 ---
-import { getCollection } from "astro:content";
-
 import { __ } from "../../utils/i18n";
+import { getTagStats } from "../../utils/posts";
 import { taxonomyUrl } from "../../utils/taxonomy";
 
-async function getTags() {
-  const posts = await getCollection("blog");
-  const tags = new Map<string, number>();
-
-  posts.forEach((post) => {
-    post.data.tags?.forEach((tag: string) => {
-      tags.set(tag, (tags.get(tag) || 0) + 1);
-    });
-  });
-
-  return tags;
-}
-
-const tags = await getTags();
+const tags = await getTagStats();
 
 // Calculate font sizes
 const counts = [...tags.values()];

@@ -1,5 +1,4 @@
 ---
-import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import { Icon } from "astro-icon/components";
 
@@ -7,7 +6,8 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE, HOME_CATEGORIES, BANNER } from "../utils/config";
 import randomCover from "../utils/randomCover";
 import { _p } from "../utils/i18n";
-import { wordCount, readingTime } from "../utils/wordCount";
+import { formatWordCount } from "../utils/wordCount";
+import { getPostReadingStats, getSortedPosts } from "../utils/posts";
 import Footer from "../components/Footer.astro";
 import Pagination from "../components/Pagination.astro";
 import HeaderTitle from "../components/partial/HeaderTitle.astro";
@@ -29,13 +29,16 @@ type Props = {
 };
 
 export async function getStaticPaths({ paginate }: { paginate: Function }) {
-  const posts = await getCollection("blog");
-  const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const sortedPosts = await getSortedPosts();
   return paginate(sortedPosts, {
     pageSize: 10,
   });
 }
 const { page } = Astro.props;
+const postsWithStats = page.data.map((post) => ({
+  post,
+  stats: getPostReadingStats(post),
+}));
 ---
 
 <BaseLayout>
@@ -58,7 +61,7 @@ const { page } = Astro.props;
       )
     }
     {
-      page.data.map((post, index) => (
+      postsWithStats.map(({ post, stats }, index) => (
         <div class="post-wrapper">
           <div
             class:list={["post-wrap", { right: index % 2 === 1 }]}
@@ -88,12 +91,12 @@ const { page } = Astro.props;
                 <span>
                   <Icon name="fa6-solid:pen-nib" size={14} />
                   &nbsp;
-                  {_p("post.count", wordCount(post.body || ""))}
+                  {_p("post.count", formatWordCount(stats.words))}
                 </span>
                 <span>
                   <Icon name="fa6-solid:hourglass-half" size={14} />
                   &nbsp;
-                  {_p("post.time", readingTime(post.body || ""))}
+                  {_p("post.time", Math.round(stats.minutes))}
                 </span>
               </div>
               <h2 class="post-title">{post.data.title}</h2>

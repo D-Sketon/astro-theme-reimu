@@ -1,13 +1,15 @@
 ---
 import { Icon } from "astro-icon/components";
 
-import { totalCount, totalReadingTime } from "../utils/wordCount";
+import { getSiteStats } from "../utils/posts";
+import { formatWordCount, formatReadingTime } from "../utils/wordCount";
 import { SITE, FOOTER } from "../utils/config";
 import { urlFor } from "../utils/urlFor";
 import { __ } from "../utils/i18n";
 
-const totalcount = await totalCount();
-const totalmin2read = await totalReadingTime();
+const siteStats = await getSiteStats();
+const totalcount = formatWordCount(siteStats.words);
+const totalmin2read = formatReadingTime(siteStats.minutes);
 const taichiUrl = urlFor("images/taichi.png");
 ---
 

@@ -1,12 +1,11 @@
 import rss from "@astrojs/rss";
-import { getCollection } from "astro:content";
 
 import { SITE } from "../utils/config";
+import { getSortedPosts } from "../utils/posts";
 import { urlFor } from "../utils/urlFor";
 
 export async function GET(context) {
-  const posts = await getCollection("blog");
-  const sortedPosts = posts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+  const sortedPosts = await getSortedPosts();
   return rss({
     title: SITE.title,
     description: SITE.description,

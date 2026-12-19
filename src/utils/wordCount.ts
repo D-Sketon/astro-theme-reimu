@@ -1,21 +1,13 @@
-import { getCollection } from "astro:content";
-import getReadingTime from "reading-time";
+import { getReadingStats, getSiteStats } from "./posts";
 
-export const wordCount = (content: string) => {
-  const totalWords = getReadingTime(content).words;
+export const formatWordCount = (totalWords: number) => {
   return totalWords < 1000
     ? totalWords
     : Math.round(totalWords / 100) / 10 + "k";
 };
 
-export const totalCount = async () => {
-  const blogs = await getCollection("blog");
-  const totalWords = blogs.reduce((acc, post) => {
-    return acc + (post.body ? getReadingTime(post.body).words : 0);
-  }, 0);
-  return totalWords < 1000
-    ? totalWords
-    : Math.round(totalWords / 100) / 10 + "k";
+export const wordCount = (content: string) => {
+  return formatWordCount(getReadingStats(content).words);
 };
 
 const changeHourMinuteStr = (_str: string) => {
@@ -35,14 +27,20 @@ const changeHourMinuteStr = (_str: string) => {
   }
 };
 
+export const formatReadingTime = (totalMinutes: number) => {
+  return changeHourMinuteStr(Math.round(totalMinutes) + "");
+};
+
 export const readingTime = (content: string) => {
-  return Math.round(getReadingTime(content).minutes);
+  return Math.round(getReadingStats(content).minutes);
+};
+
+export const totalCount = async () => {
+  const { words } = await getSiteStats();
+  return formatWordCount(words);
 };
 
 export const totalReadingTime = async () => {
-  const blogs = await getCollection("blog");
-  const totalReadingTime = blogs.reduce((acc, post) => {
-    return acc + getReadingTime(post.body || "").minutes;
-  }, 0);
-  return changeHourMinuteStr(Math.round(totalReadingTime) + "");
+  const { minutes } = await getSiteStats();
+  return formatReadingTime(minutes);
 };

@@ -1,17 +1,9 @@
 ---
-import { getCollection } from "astro:content";
-
 import { urlFor } from "../../utils/urlFor";
 import { __ } from "../../utils/i18n";
+import { getSortedPosts } from "../../utils/posts";
 
-async function getRecentPosts(limit = 5) {
-  const posts = await getCollection("blog");
-  return posts
-    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-    .slice(0, limit);
-}
-
-const recentPosts = await getRecentPosts();
+const recentPosts = (await getSortedPosts()).slice(0, 5);
 ---
 
 {

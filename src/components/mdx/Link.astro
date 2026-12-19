@@ -1,9 +1,9 @@
 ---
-import { getCollection } from "astro:content";
 import "../../styles/container.stylus";
 import { Icon } from "astro-icon/components";
 
 import { BANNER } from "../../utils/config";
+import { getPosts } from "../../utils/posts";
 import { stripHTML } from "../../utils/stripHTML";
 import { urlFor } from "../../utils/urlFor";
 
@@ -24,7 +24,7 @@ let isExternal = false;
 let showAutoCover = false;
 
 if (slug) {
-  const allPosts = await getCollection("blog");
+  const allPosts = await getPosts();
   const post = allPosts.find((p) => p.id === slug);
 
   if (!post) {

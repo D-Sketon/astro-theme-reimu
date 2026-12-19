@@ -1,19 +1,20 @@
 ---
 import type { GetStaticPaths, Page } from "astro";
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 
 import { __ } from "../../utils/i18n";
 import TaxonomyLayout from "../../components/TaxonomyLayout.astro";
 import TaxonomyList from "../../components/partial/TaxonomyList.astro";
 import ArchiveList from "../../components/ArchiveList.astro";
+import {
+  getCategoryStats,
+  getSortedPosts,
+  getTagStats,
+} from "../../utils/posts";
 import { urlFor } from "../../utils/urlFor";
 
 export const getStaticPaths = (async ({ paginate }) => {
-  const posts = await getCollection("blog");
-  posts.sort((a, b) => {
-    return b.data.pubDate.getTime() - a.data.pubDate.getTime();
-  });
-  return paginate(posts, {
+  return paginate(await getSortedPosts(), {
     pageSize: 10,
   });
 }) satisfies GetStaticPaths;
@@ -23,22 +24,10 @@ type Props = {
 };
 
 const { page } = Astro.props;
-
-const posts = await getCollection("blog");
-const tags = new Set<string>();
-const categories = new Set<string>();
-posts.forEach((post) => {
-  if (Array.isArray(post.data.tags)) {
-    post.data.tags.forEach((tag) => {
-      tags.add(tag);
-    });
-  }
-  if (Array.isArray(post.data.categories)) {
-    post.data.categories.forEach((category) => {
-      categories.add(category);
-    });
-  }
-});
+const [tags, categories] = await Promise.all([
+  getTagStats(),
+  getCategoryStats(),
+]);
 ---
 
 <TaxonomyLayout
@@ -47,7 +36,7 @@ posts.forEach((post) => {
   paginationUrl="/archives"
   page={page}
 >
-  <TaxonomyList kind="tags" items={[...tags]} />
-  <TaxonomyList kind="categories" items={[...categories]} />
+  <TaxonomyList kind="tags" items={[...tags.keys()]} />
+  <TaxonomyList kind="categories" items={[...categories.keys()]} />
   <ArchiveList page={page} />
 </TaxonomyLayout>

@@ -1,7 +1,5 @@
 ---
-import { getCollection } from "astro:content";
-import getReadingTime from "reading-time";
-
+import { getPostReadingStats, getPosts } from "../../utils/posts";
 import { urlFor } from "../../utils/urlFor";
 import { getI18n } from "../../utils/i18n";
 
@@ -11,9 +9,9 @@ interface Props {
 
 const { levelStandard = "1000,5000,10000" } = Astro.props;
 
-const allPosts = await getCollection("blog");
+const allPosts = await getPosts();
 const articlesData = allPosts.map((post) => {
-  const wordcount = post.body ? getReadingTime(post.body).words : 0;
+  const wordcount = getPostReadingStats(post).words;
   return {
     title: post.data.title,
     date: post.data.pubDate.toISOString(),

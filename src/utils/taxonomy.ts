@@ -1,6 +1,7 @@
 import type { PaginateFunction } from "astro";
-import { getCollection, type CollectionEntry } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 
+import { getPosts } from "./posts";
 import { urlFor } from "./urlFor";
 
 export type TaxonomyKind = "categories" | "tags";
@@ -19,7 +20,7 @@ export async function buildTaxonomyPaths(
   paginate: PaginateFunction,
   pageSize = 10
 ) {
-  const posts = await getCollection("blog");
+  const posts = await getPosts();
   const grouped = new Map<string, CollectionEntry<"blog">[]>();
 
   for (const post of posts) {

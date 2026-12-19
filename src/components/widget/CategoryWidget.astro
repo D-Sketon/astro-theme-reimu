@@ -1,23 +1,9 @@
 ---
-import { getCollection } from "astro:content";
-
 import { __ } from "../../utils/i18n";
+import { getCategoryStats } from "../../utils/posts";
 import { taxonomyUrl } from "../../utils/taxonomy";
 
-async function getCategories() {
-  const posts = await getCollection("blog");
-  const categories = new Map<string, number>();
-
-  posts.forEach((post) => {
-    post.data.categories?.forEach((category: string) => {
-      categories.set(category, (categories.get(category) || 0) + 1);
-    });
-  });
-
-  return categories;
-}
-
-const categories = await getCategories();
+const categories = await getCategoryStats();
 ---
 
 {
