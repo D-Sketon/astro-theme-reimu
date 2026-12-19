@@ -127,10 +127,13 @@
     const sidebar = $("#sidebar");
     if (!sidebar) return;
 
-    const navItems =
+    const navRoot =
       getComputedStyle(sidebar).display === "block"
-        ? Array.from($$("#sidebar .sidebar-toc-wrapper li"))
-        : Array.from($$("#mobile-nav .sidebar-toc-wrapper li"));
+        ? sidebar
+        : document.getElementById("mobile-nav");
+    const navItems = Array.from(
+      navRoot?.querySelectorAll<HTMLElement>(".sidebar-toc-wrapper li") ?? []
+    );
 
     if (!navItems.length) return;
 
@@ -156,27 +159,25 @@
       (e: Event) => void
     >();
 
-    const sections = [...navItems]
-      .map((element, index) => {
-        const link = element.querySelector("a.toc-link") as HTMLAnchorElement;
-        const handler = (e: Event) => anchorScroll(e, index);
-        if (link) {
-          link.addEventListener("click", handler);
-          anchorClickHandlers.set(link, handler);
-        }
-        const anchor = document.getElementById(
-          decodeURI(link?.getAttribute("href") || "").slice(1)
-        );
-        if (!anchor) return null;
-        const alink = anchor.querySelector("a") as HTMLAnchorElement;
-        if (alink) {
-          const alinkHandler = (e: Event) => anchorScroll(e, index);
-          alink.addEventListener("click", alinkHandler);
-          anchorClickHandlers.set(alink, alinkHandler);
-        }
-        return anchor;
-      })
-      .filter(Boolean) as HTMLElement[];
+    const sections = navItems.map((element, index) => {
+      const link = element.querySelector("a.toc-link") as HTMLAnchorElement;
+      const handler = (e: Event) => anchorScroll(e, index);
+      if (link) {
+        link.addEventListener("click", handler);
+        anchorClickHandlers.set(link, handler);
+      }
+      const anchor = document.getElementById(
+        decodeURI(link?.getAttribute("href") || "").slice(1)
+      );
+      if (!anchor) return null;
+      const alink = anchor.querySelector("a") as HTMLAnchorElement;
+      if (alink) {
+        const alinkHandler = (e: Event) => anchorScroll(e, index);
+        alink.addEventListener("click", alinkHandler);
+        anchorClickHandlers.set(alink, alinkHandler);
+      }
+      return anchor;
+    });
 
     const activateNavByIndex = (index: number) => {
       const target = navItems[index];
@@ -189,7 +190,7 @@
       );
 
       sections.forEach((el) => {
-        el.classList.remove("active");
+        el?.classList.remove("active");
       });
 
       target.classList.add("active", "current");
@@ -211,9 +212,13 @@
         parent = parent.parentNode as HTMLElement | null;
       }
 
-      const tocSidebar = $(".sidebar-toc-sidebar:not(.hidden)");
+      const tocSidebar = navRoot?.querySelector<HTMLElement>(
+        ".sidebar-toc-sidebar:not(.hidden)"
+      );
       if (tocSidebar) {
-        const tocWrapper = $(".sidebar-toc-wrapper");
+        const tocWrapper = tocSidebar.querySelector<HTMLElement>(
+          ".sidebar-toc-wrapper"
+        );
         if (!tocWrapper) return;
         tocWrapper.scrollTo({
           top:
@@ -256,7 +261,7 @@
     );
 
     sections.forEach((element) => {
-      element && observer.observe(element);
+      if (element) observer.observe(element);
     });
 
     cleanupFunctions.push(() => {

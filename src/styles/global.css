@@ -195,7 +195,7 @@ body {
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   text-size-adjust: 100%;
-  transition: background 1s;
+  transition: background 1s, color 0.3s;
   text-autospace: normal;
   color: var(--color-default);
   font-family: var(
@@ -206,7 +206,6 @@ body {
     Microsoft YaHei,
     sans-serif
   );
-  transition: 0.3s;
   line-height: 1;
 }
 

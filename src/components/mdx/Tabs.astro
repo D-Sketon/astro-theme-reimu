@@ -9,25 +9,21 @@ const navClass = center ? "nav-tabs center" : "nav-tabs";
 ---
 
 <div class="tabs" data-active={active}>
-  <ul class={navClass}>
-    <div class="tab-indicator"></div>
-  </ul>
+  <div class={navClass} role="tablist">
+    <div class="tab-indicator" aria-hidden="true"></div>
+  </div>
   <div class="tab-content">
     <slot />
   </div>
 </div>
 
 <style lang="stylus" is:global>
-ul.nav-tabs li.tab a {
-  cursor: pointer;
-}
-
 div.tabs {
   display: block;
   position: relative;
   margin: 16px 0;
 
-  ul.nav-tabs {
+  .nav-tabs {
     display: flex;
     flex-wrap: nowrap;
     gap: 16px;
@@ -61,25 +57,21 @@ div.tabs {
       transition: 0.3s;
     }
 
-    li.tab {
+    .tab {
+      border: 0;
+      background: none;
+      font: inherit;
+      cursor: pointer;
       list-style-type: none;
       margin-top: 0;
       margin-bottom: 0;
       min-width: 40px;
-
-      a {
-        display: block;
-        padding: 8px 0;
-        text-align: center;
-        font-size: 0.875rem;
-        font-weight: bold;
-        text-decoration: none;
-        color: var(--color-default);
-
-        i {
-          pointer-events: none;
-        }
-      }
+      padding: 8px 0;
+      text-align: center;
+      font-size: 0.875rem;
+      font-weight: bold;
+      text-decoration: none;
+      color: var(--color-default);
     }
   }
 
@@ -103,7 +95,7 @@ div.tabs {
   let cleanups: (() => void)[] = [];
 
   const initTabs = (tabs: HTMLElement) => {
-    const navTabs = tabs.querySelector<HTMLUListElement>(".nav-tabs");
+    const navTabs = tabs.querySelector<HTMLElement>(".nav-tabs");
     const tabContent = tabs.querySelector<HTMLElement>(".tab-content");
     if (!navTabs || !tabContent) return;
 
@@ -116,14 +108,15 @@ div.tabs {
     tabPanes.forEach((pane, index) => {
       const title = pane.dataset.tabTitle || `Tab ${index + 1}`;
 
-      const li = document.createElement("li");
-      li.className = "tab";
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "tab";
+      tab.setAttribute("role", "tab");
+      tab.textContent = title;
+      tab.setAttribute("aria-selected", "false");
+      pane.setAttribute("role", "tabpanel");
 
-      const a = document.createElement("a");
-      a.appendChild(document.createTextNode(title));
-      li.appendChild(a);
-
-      navTabs.insertBefore(li, indicator);
+      navTabs.insertBefore(tab, indicator);
     });
 
     const tabItems = Array.from(
@@ -147,19 +140,13 @@ div.tabs {
       if (index < 0 || index >= tabItems.length) return;
 
       tabItems.forEach((item, i) => {
-        if (i === index) {
-          item.classList.add("active");
-        } else {
-          item.classList.remove("active");
-        }
+        const isActive = i === index;
+        item.classList.toggle("active", isActive);
+        item.setAttribute("aria-selected", String(isActive));
       });
 
       tabPanes.forEach((pane, i) => {
-        if (i === index) {
-          pane.classList.add("active");
-        } else {
-          pane.classList.remove("active");
-        }
+        pane.classList.toggle("active", i === index);
       });
 
       currentTab = index;
