@@ -1,17 +1,14 @@
 ---
+import type { GetStaticPaths, Page } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 
-import BaseLayout from "../../layouts/BaseLayout.astro";
 import { __ } from "../../utils/i18n";
-import Footer from "../../components/Footer.astro";
-import TagList from "../../components/partial/TagList.astro";
+import TaxonomyLayout from "../../components/TaxonomyLayout.astro";
+import TaxonomyList from "../../components/partial/TaxonomyList.astro";
 import ArchiveList from "../../components/ArchiveList.astro";
-import Pagination from "../../components/Pagination.astro";
-import HeaderTitle from "../../components/partial/HeaderTitle.astro";
 import { urlFor } from "../../utils/urlFor";
-import CategoryList from "../../components/partial/CategoryList.astro";
 
-export async function getStaticPaths({ paginate }: { paginate: Function }) {
+export const getStaticPaths = (async ({ paginate }) => {
   const posts = await getCollection("blog");
   posts.sort((a, b) => {
     return b.data.pubDate.getTime() - a.data.pubDate.getTime();
@@ -19,18 +16,10 @@ export async function getStaticPaths({ paginate }: { paginate: Function }) {
   return paginate(posts, {
     pageSize: 10,
   });
-}
+}) satisfies GetStaticPaths;
 
 type Props = {
-  page: {
-    data: CollectionEntry<"blog">[];
-    url: {
-      prev: string;
-      next: string;
-    };
-    currentPage: number;
-    lastPage: number;
-  };
+  page: Page<CollectionEntry<"blog">>;
 };
 
 const { page } = Astro.props;
@@ -52,36 +41,13 @@ posts.forEach((post) => {
 });
 ---
 
-<BaseLayout title={__("archive_a")}>
-  <!-- Header -->
-  <HeaderTitle
-    title={__("archive_a")}
-    url={urlFor("archives")}
-    slot="header"
-  />
-  <!-- Content -->
-  <section id="main" aria-label="Main content">
-    <div class="archives-outer-wrap" data-aos="fade-up">
-      <TagList tags={[...tags]} />
-      <CategoryList categories={[...categories]} />
-      <ArchiveList page={page} />
-    </div>
-    <Pagination
-      prevUrl={page.url.prev}
-      nextUrl={page.url.next}
-      currentPage={page.currentPage}
-      lastPage={page.lastPage}
-      url="/archives"
-    />
-  </section>
-  <!-- Footer -->
-  <Footer slot="footer" />
-</BaseLayout>
-
-<style>
-  .archives-outer-wrap {
-    background: var(--color-wrap);
-    border-radius: 12px;
-    padding: 16px 0;
-  }
-</style>
+<TaxonomyLayout
+  title={__("archive_a")}
+  url={urlFor("archives")}
+  paginationUrl="/archives"
+  page={page}
+>
+  <TaxonomyList kind="tags" items={[...tags]} />
+  <TaxonomyList kind="categories" items={[...categories]} />
+  <ArchiveList page={page} />
+</TaxonomyLayout>

@@ -1,0 +1,54 @@
+---
+import { Icon } from "astro-icon/components";
+
+import { taxonomyUrl, type TaxonomyKind } from "../../utils/taxonomy";
+
+type Props = {
+  kind: TaxonomyKind;
+  items: string[];
+};
+
+const { kind, items } = Astro.props;
+const iconName =
+  kind === "categories" ? "fa6-solid:bookmark" : "fa6-solid:tag";
+const rel = kind === "categories" ? "category" : "tag";
+---
+
+<ul class="article-taxonomy-list">
+  {
+    items.map((item) => (
+      <li class="article-taxonomy-list-item" data-aos="zoom-in">
+        <Icon
+          name={iconName}
+          style="margin-right: 8px; vertical-align: bottom;"
+        />
+        <a
+          class="article-taxonomy-list-link"
+          href={taxonomyUrl(kind, item)}
+          rel={rel}
+        >
+          {item}
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .article-taxonomy-list-link {
+    color: var(--red-1);
+    text-decoration: none;
+  }
+  .article-taxonomy-list-item {
+    float: left;
+    text-decoration: none;
+    text-transform: uppercase;
+    background: var(--red-5);
+    color: var(--red-1);
+    border-radius: 8px;
+    padding: 8px 16px;
+    margin-top: 20px;
+    margin-right: 12px;
+    box-shadow: var(--shadow-meta);
+  }
+</style>

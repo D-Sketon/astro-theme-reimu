@@ -1,5 +1,7 @@
 import { getCollection } from "astro:content";
 
+import { taxonomyPath } from "./taxonomy";
+
 let categoriesCount: Map<string, number> | null = null;
 
 async function getCategoriesCount() {
@@ -23,15 +25,13 @@ async function getCategoriesCount() {
 }
 
 export default async function parseHomeCategories(categories: string) {
-  const categoryDir = "categories"; // default
-
   const getCategoryCount = async (category: string) => {
     const counts = await getCategoriesCount();
     return counts.get(category) || 0;
   };
 
   return {
-    url: `/${categoryDir}/${encodeURIComponent(categories)}`,
+    url: taxonomyPath("categories", categories),
     name: categories,
     count: await getCategoryCount(categories),
   };

@@ -1,8 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 
-import { urlFor } from "../../utils/urlFor";
 import { __ } from "../../utils/i18n";
+import { taxonomyUrl } from "../../utils/taxonomy";
 
 async function getTags() {
   const posts = await getCollection("blog");
@@ -45,7 +45,7 @@ function getFontSize(count: number): number {
               .sort((a, b) => b[1] - a[1])
               .map(([tag, count]) => (
                 <a
-                  href={urlFor(`tags/${encodeURIComponent(tag)}`)}
+                  href={taxonomyUrl("tags", tag)}
                   style={`font-size: ${getFontSize(count)}px;`}
                   data-pjax-state=""
                 >

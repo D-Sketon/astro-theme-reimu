@@ -1,0 +1,52 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+import Footer from "./Footer.astro";
+import Pagination from "./Pagination.astro";
+import HeaderTitle from "./partial/HeaderTitle.astro";
+
+type Props = {
+  title: string;
+  url: string;
+  paginationUrl?: string;
+  page: {
+    url: {
+      prev?: string | null;
+      next?: string | null;
+    };
+    currentPage: number;
+    lastPage: number;
+  };
+};
+
+const { title, url, paginationUrl = "", page } = Astro.props;
+---
+
+<BaseLayout title={title}>
+  <HeaderTitle title={title} url={url} slot="header" />
+  <section id="main" aria-label="Main content">
+    <div class="archives-outer-wrap" data-aos="fade-up">
+      <slot />
+    </div>
+    {
+      page.lastPage > 1 && (
+        <Pagination
+          prevUrl={page.url.prev ?? null}
+          nextUrl={page.url.next ?? null}
+          currentPage={page.currentPage}
+          lastPage={page.lastPage}
+          url={paginationUrl}
+        />
+      )
+    }
+  </section>
+  <Footer slot="footer" />
+</BaseLayout>
+
+<style>
+  .archives-outer-wrap {
+    background: var(--color-wrap);
+    border-radius: 12px;
+    padding: 16px 0;
+  }
+</style>

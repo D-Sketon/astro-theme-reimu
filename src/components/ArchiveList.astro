@@ -1,18 +1,11 @@
 ---
+import type { Page } from "astro";
 import { type CollectionEntry } from "astro:content";
 
 import { urlFor } from "../utils/urlFor";
 
 type Props = {
-  page: {
-    data: CollectionEntry<"blog">[];
-    url: {
-      prev: string;
-      next: string;
-    };
-    currentPage: number;
-    lastPage: number;
-  };
+  page: Page<CollectionEntry<"blog">>;
 };
 
 const { page } = Astro.props;

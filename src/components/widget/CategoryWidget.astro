@@ -1,8 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 
-import { urlFor } from "../../utils/urlFor";
 import { __ } from "../../utils/i18n";
+import { taxonomyUrl } from "../../utils/taxonomy";
 
 async function getCategories() {
   const posts = await getCollection("blog");
@@ -31,9 +31,7 @@ const categories = await getCategories();
               .sort((a, b) => b[1] - a[1])
               .map(([category]) => (
                 <li>
-                  <a
-                    href={urlFor(`categories/${encodeURIComponent(category)}`)}
-                  >
+                  <a href={taxonomyUrl("categories", category)}>
                     {category}
                   </a>
                 </li>
