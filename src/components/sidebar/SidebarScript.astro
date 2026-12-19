@@ -1,4 +1,6 @@
 <script>
+  import { onPageLoad } from "../../utils/pageLoad";
+
   const $ = (selector: string) => document.querySelector(selector);
   const $$ = (selector: string) => document.querySelectorAll(selector);
 
@@ -276,7 +278,5 @@
     initTocScroll();
   }
 
-  init();
-  document.addEventListener("astro:page-load", init);
-  document.addEventListener("astro:before-swap", cleanup);
+  onPageLoad(init, cleanup);
 </script>

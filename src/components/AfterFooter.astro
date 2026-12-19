@@ -15,83 +15,79 @@ const copyright = String.raw`
 
 <!-- busuanzi -->
 {
-  FOOTER.busuanzi && 
-  <script>
-  document.addEventListener('astro:page-load', () => {
-    window.loadScript("https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js", "busuanzi-script");
-  })
-</script>
+  FOOTER.busuanzi && (
+    <script>
+      import { onPageLoad } from "../utils/pageLoad";
+
+      onPageLoad(() => {
+        window.loadScript(
+          "https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js",
+          "busuanzi-script"
+        );
+      });
+    </script>
+  )
 }
 
 <!-- aos -->
 <script>
   import AOS from "@reimujs/aos";
-  const aosInit = () => {
-    AOS.init({
-      duration: 1000,
-      easing: "ease",
-      once: true,
-      offset: 50,
-    });
-  };
-  aosInit();
-  document.addEventListener("astro:after-swap", aosInit);
-</script>
-<!-- ThemeToogle -->
-<script>
-  // prevent flash when using view transitions in astro
-  const initColorMode = () => {
-    const storedTheme = JSON.parse(
-      window.localStorage.getItem("theme") ?? '"auto"'
-    );
-    let presetTheme;
-    if (storedTheme === "auto") {
-      presetTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
-        ? "dark"
-        : "light";
-    } else {
-      presetTheme = storedTheme;
-    }
-    if (presetTheme === "dark") {
-      document.documentElement.setAttribute("data-theme", "dark");
-      document.documentElement.style.colorScheme = "dark";
-    } else {
-      document.documentElement.removeAttribute("data-theme");
-      document.documentElement.style.colorScheme = "light";
-    }
-  };
 
-  // Runs on initial navigation
-  initColorMode();
-  // Runs on view transitions navigation
-  document.addEventListener("astro:after-swap", initColorMode);
+  import { onPageLoad } from "../utils/pageLoad";
+
+  onPageLoad(
+    () => {
+      AOS.init({
+        duration: 1000,
+        easing: "ease",
+        once: true,
+        offset: 50,
+      });
+    },
+    () => AOS.destroy()
+  );
 </script>
 <!-- Firework -->
 {firework && firework.enable && (
   <>
     <script>
-      function initFirework() {
+      import { onPageLoad } from "../utils/pageLoad";
+
+      let runId = 0;
+      let cleanupFirework: (() => void) | undefined;
+
+      const initFirework = async () => {
+        const currentRun = ++runId;
         const config = window.__FIREWORK_CONFIG__;
-        
-        if (config && config.enable) {
-          if (config.disable_on_mobile && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) {
-            return;
-          }
-          
-          import('mouse-firework').then((mod) => {
-            const fire = mod.default;
-            fire(config.options as Parameters<typeof fire>[0]);
-          }).catch((e) => {
-            console.warn('Failed to load mouse-firework', e);
-          });
+
+        if (!config?.enable) return;
+
+        if (
+          config.disable_on_mobile &&
+          ("ontouchstart" in window || navigator.maxTouchPoints > 0)
+        ) {
+          return;
         }
-      }
-      
-      initFirework();
-      
-      document.addEventListener('astro:page-load', () => {
-        initFirework();
-      });
+
+        try {
+          const { default: fire } = await import("mouse-firework");
+          if (currentRun !== runId) return;
+          cleanupFirework = fire(config.options as Parameters<typeof fire>[0]);
+        } catch (e) {
+          console.warn("Failed to load mouse-firework", e);
+        }
+      };
+
+      onPageLoad(
+        () => {
+          void initFirework();
+        },
+        () => {
+          runId++;
+          cleanupFirework?.();
+          cleanupFirework = undefined;
+        }
+      );
     </script>
     <script is:inline define:vars={{ firework }}>
       window.__FIREWORK_CONFIG__ = firework;

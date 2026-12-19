@@ -15,15 +15,25 @@ type Props = {
 
 const { outdated, updatedDate, pubDate } = Astro.props;
 
+const postDate = updatedDate || pubDate;
 const template = _p(
   "outdate.notice",
   formatDate(updatedDate) || formatDate(pubDate)
 );
+const shouldRenderOutdate =
+  outdated === true || (OUTDATE.enable && outdated !== false);
 ---
 
 {
-  outdated ? (
-    <div class="warning custom-block" id="outdate-blockquote">
+  shouldRenderOutdate && (
+    <div
+      class="warning custom-block"
+      id="outdate-blockquote"
+      data-outdate-blockquote
+      data-post-date={postDate.toISOString()}
+      data-days-ago={OUTDATE.daysAgo}
+      style={outdated === true ? undefined : "display: none;"}
+    >
       <p class="custom-block-title">
         <Icon
           name="fa6-solid:circle-exclamation"
@@ -33,39 +43,28 @@ const template = _p(
       </p>
       <p>{template}</p>
     </div>
-  ) : (
-    OUTDATE.enable &&
-    outdated !== false && (
-      <div
-        class="warning custom-block"
-        id="outdate-blockquote"
-        style="display: none;"
-      >
-        <p class="custom-block-title">
-          <Icon
-            name="fa6-solid:circle-exclamation"
-            style="margin-right: 8px;flex-shrink: 0;"
-          />
-          WARNING
-        </p>
-        <p />
-      </div>
-    )
   )
 }
 
-<script is:inline define:vars={{ updatedDate, pubDate, OUTDATE, template }}>
-  const postDate = updatedDate || pubDate;
-  if (postDate) {
-    const now = new Date();
-    const diffTime = now - new Date(postDate);
-    const diffDays = Math.ceil(diffTime / 86400000);
-    if (diffDays >= OUTDATE.daysAgo) {
-      const outdateBlock = document.getElementById("outdate-blockquote");
-      if (outdateBlock) {
-        outdateBlock.style.display = "flow-root";
-        outdateBlock.querySelector("p:nth-of-type(2)").textContent = template;
-      }
+<script>
+  import { onPageLoad } from "../../utils/pageLoad";
+
+  onPageLoad(() => {
+    const block = document.querySelector<HTMLElement>(
+      "[data-outdate-blockquote]"
+    );
+    if (!block) return;
+
+    const postDate = block.dataset.postDate;
+    const daysAgo = Number(block.dataset.daysAgo);
+    if (!postDate || !Number.isFinite(daysAgo)) return;
+
+    const diffDays = Math.ceil(
+      (Date.now() - new Date(postDate).getTime()) / 86400000
+    );
+
+    if (diffDays >= daysAgo) {
+      block.style.display = "flow-root";
     }
-  }
+  });
 </script>

@@ -25,23 +25,71 @@ const articlesData = allPosts.map((post) => {
 });
 
 const i18n = getI18n().heatmap;
+const heatmapConfigJson = JSON.stringify({
+  articlesData,
+  i18n,
+  levelStandard,
+}).replace(/</g, "\\u003c");
 ---
 
 <div id="heatmap-tooltip"></div>
 <div id="heatmap"></div>
+<script
+  id="heatmap-config"
+  type="application/json"
+  set:html={heatmapConfigJson}
+></script>
 
-<script define:vars={{ articlesData, i18n, levelStandard }} is:inline>
-  function _p(key, params) {
+<script>
+  import { onPageLoad } from "../../utils/pageLoad";
+
+  type ArticleData = {
+    title: string;
+    date: string;
+    updated: string;
+    wordcount: number;
+    url: string;
+  };
+
+  type ContributionDay = {
+    level: number;
+    date: number;
+    count: number;
+    post: number;
+  };
+
+  type WordForms = {
+    one?: string;
+    other?: string;
+  };
+
+  type HeatmapI18n = {
+    no_articles?: string;
+    word?: WordForms;
+    article?: WordForms;
+  };
+
+  let articlesData: ArticleData[] = [];
+  let i18n: HeatmapI18n = {};
+  let levelStandard = "1000,5000,10000";
+  let currentDate = new Date();
+  let heatmapTooltip: HTMLElement | null = null;
+  let closeOutsideHandler: ((event: MouseEvent) => void) | null = null;
+
+  function _p(key: string, params: number | string) {
     const keys = key.split(".");
-    let result = i18n;
-    for (let k of keys) {
-      result = result[k];
+    let result: unknown = i18n;
+    for (const k of keys) {
+      result = (result as Record<string, unknown> | undefined)?.[k];
+    }
+    const entry = result as WordForms | string | undefined;
+    if (typeof entry === "string") {
+      return entry.replace("%s", String(params)) || key;
     }
     if (Number(params) <= 1) {
-      return result?.one?.replace("%s", params) || key;
-    } else {
-      return result?.other?.replace("%s", params) || key;
+      return entry?.one?.replace("%s", String(params)) || key;
     }
+    return entry?.other?.replace("%s", String(params)) || key;
   }
 
   var MONTH_NAMES = [
@@ -61,7 +109,10 @@ const i18n = getI18n().heatmap;
 
   var pluralize = (num, word) => `${num} ${word}${num <= 1 ? "" : "s"}`;
 
-  function getTooltip(contributionDay, contributionDate) {
+  function getTooltip(
+    contributionDay: ContributionDay,
+    contributionDate: Date
+  ) {
     const formattedDate = new Date(
       contributionDate.getTime() - contributionDate.getTimezoneOffset() * 60000
     )
@@ -78,15 +129,35 @@ const i18n = getI18n().heatmap;
     return `${postText} ${wordText} on ${formattedDate}`;
   }
 
-  var heatmapTooltip = document.getElementById("heatmap-tooltip");
-
   function hideTooltip() {
-    heatmapTooltip.style.display = "none";
+    if (heatmapTooltip) {
+      heatmapTooltip.style.display = "none";
+    }
   }
 
-  function tileClickHandler(event) {
+  function escapeHTML(value: unknown) {
+    return String(value).replace(/[&<>"']/g, (char) => {
+      const entities: Record<string, string> = {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      };
+      return entities[char];
+    });
+  }
+
+  function tileClickHandler(event: MouseEvent) {
     const tile = event.target;
-    if (!tile.classList.contains("tile")) return;
+    const tooltip = heatmapTooltip;
+    if (
+      !(tile instanceof HTMLElement) ||
+      !tile.classList.contains("tile") ||
+      !tooltip
+    ) {
+      return;
+    }
 
     const date = new Date(Number(tile.dataset.date));
     const dateStr = date.toISOString();
@@ -99,7 +170,7 @@ const i18n = getI18n().heatmap;
 
     let html = `
       <div class="tooltip-header">
-        <div class="tooltip-header-content">${formattedDate} (Level ${level})</div>
+        <div class="tooltip-header-content">${escapeHTML(formattedDate)} (Level ${escapeHTML(level)})</div>
         <div class="popup-btn-close tooltip-close"></div>
       </div>
       <div class="tooltip-content">
@@ -107,12 +178,12 @@ const i18n = getI18n().heatmap;
     `;
 
     if (articles.length === 0) {
-      html += `<li>${i18n.no_articles}</li>`;
+      html += `<li>${escapeHTML(i18n.no_articles)}</li>`;
     } else {
       articles.forEach((article) => {
         totalWords += article.wordcount;
         const wordText = _p("word", article.wordcount);
-        html += `<li><a href="${article.url}">${article.title}</a> (${wordText})</li>`;
+        html += `<li><a href="${escapeHTML(article.url)}">${escapeHTML(article.title)}</a> (${escapeHTML(wordText)})</li>`;
       });
     }
 
@@ -123,19 +194,19 @@ const i18n = getI18n().heatmap;
     html += `
         </ul>
         <div class="tooltip-footer">
-          ${footerTemplate}
+          ${escapeHTML(footerTemplate)}
         </div>
       </div>
     `;
 
-    heatmapTooltip.innerHTML = html;
+    tooltip.innerHTML = html;
 
     const rect = tile.getBoundingClientRect();
-    heatmapTooltip.style.display = "block";
-    heatmapTooltip.style.visibility = "hidden";
-    heatmapTooltip.style.left = "0px";
+    tooltip.style.display = "block";
+    tooltip.style.visibility = "hidden";
+    tooltip.style.left = "0px";
 
-    const tooltipRect = heatmapTooltip.getBoundingClientRect();
+    const tooltipRect = tooltip.getBoundingClientRect();
     const tooltipWidth = tooltipRect.width;
 
     let left = rect.right + 10;
@@ -143,25 +214,38 @@ const i18n = getI18n().heatmap;
       left = rect.left - tooltipWidth - 10;
     }
 
-    heatmapTooltip.style.left = `${left}px`;
-    heatmapTooltip.style.top = `${rect.top}px`;
-    heatmapTooltip.style.display = "block";
-    heatmapTooltip.style.visibility = "visible";
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${rect.top}px`;
+    tooltip.style.display = "block";
+    tooltip.style.visibility = "visible";
 
-    const closeBtn = heatmapTooltip.querySelector(".tooltip-close");
+    const closeBtn = tooltip.querySelector(".tooltip-close");
     if (closeBtn) {
       closeBtn.addEventListener("click", hideTooltip);
     }
 
-    document.addEventListener("click", function closeTooltipOnClickOutside(e) {
-      if (e.target.classList.contains("tile")) {
+    if (closeOutsideHandler) {
+      document.removeEventListener("click", closeOutsideHandler);
+    }
+
+    closeOutsideHandler = function closeTooltipOnClickOutside(e: MouseEvent) {
+      const target = e.target;
+      if (target instanceof Element && target.classList.contains("tile")) {
         return;
       }
-      if (!heatmapTooltip.contains(e.target) && e.target !== tile) {
+      if (
+        target instanceof Node &&
+        !tooltip.contains(target) &&
+        target !== tile
+      ) {
         hideTooltip();
-        document.removeEventListener("click", closeTooltipOnClickOutside);
+        if (closeOutsideHandler) {
+          document.removeEventListener("click", closeOutsideHandler);
+          closeOutsideHandler = null;
+        }
       }
-    });
+    };
+    document.addEventListener("click", closeOutsideHandler);
   }
 
   function createCalendar(element, contributionData) {
@@ -334,8 +418,6 @@ const i18n = getI18n().heatmap;
     return 4;
   }
 
-  var currentDate = new Date();
-
   function transformArticlesData(articlesData) {
     const dailyStats = articlesData.reduce((map, { date, wordcount }) => {
       if (new Date(date) > currentDate) {
@@ -356,10 +438,40 @@ const i18n = getI18n().heatmap;
     }));
   }
 
-  createCalendar(
-    document.querySelector("#heatmap"),
-    transformArticlesData(articlesData)
-  );
+  const cleanup = () => {
+    if (closeOutsideHandler) {
+      document.removeEventListener("click", closeOutsideHandler);
+      closeOutsideHandler = null;
+    }
+    hideTooltip();
+  };
+
+  onPageLoad(() => {
+    const configEl = document.querySelector<HTMLScriptElement>(
+      "#heatmap-config"
+    );
+    const heatmap = document.querySelector<HTMLElement>("#heatmap");
+    heatmapTooltip = document.querySelector<HTMLElement>("#heatmap-tooltip");
+
+    if (!configEl || !heatmap || !heatmapTooltip) return;
+
+    try {
+      const config = JSON.parse(configEl.textContent || "{}") as {
+        articlesData?: ArticleData[];
+        i18n?: HeatmapI18n;
+        levelStandard?: string;
+      };
+      articlesData = config.articlesData ?? [];
+      i18n = config.i18n ?? {};
+      levelStandard = config.levelStandard ?? "1000,5000,10000";
+    } catch (error) {
+      console.error("Failed to parse heatmap config:", error);
+      return;
+    }
+
+    currentDate = new Date();
+    createCalendar(heatmap, transformArticlesData(articlesData));
+  }, cleanup);
 </script>
 
 <style is:global>

@@ -10,8 +10,8 @@ const {
 } = Astro.props;
 ---
 
-<div class="roll">
-  <div class="roll-button" id="roll-btn">{icon}</div>
+<div class="roll" data-tags={tags}>
+  <div class="roll-button">{icon}</div>
   <div class="roll-tags"><span class="ready removing"></span></div>
 </div>
 
@@ -72,54 +72,83 @@ const {
   }
 </style>
 
-<script define:vars={{ tags }} data-astro-rerun>
-  const tagArray = tags.split(",");
-  const tagContainer = document.querySelector(".roll-tags");
-  const rollButton = document.getElementById("roll-btn");
+<script>
+  import { onPageLoad } from "../../utils/pageLoad";
 
-  let spans;
+  let cleanups: (() => void)[] = [];
 
-  function rollTagRoulette() {
+  const initRoulette = (roll: HTMLElement) => {
+    const tagContainer = roll.querySelector<HTMLElement>(".roll-tags");
+    const rollButton = roll.querySelector<HTMLElement>(".roll-button");
     if (!tagContainer) return;
 
-    tagContainer.innerHTML = "";
+    const tagArray = (roll.dataset.tags || "").split(",");
+    let timers: number[] = [];
+    let running = false;
 
-    const interval = setInterval(function () {
-      const span = document.createElement("span");
-      span.classList.add("ready");
-      span.classList.add("blur");
-      span.innerText = tagArray[Math.floor(Math.random() * tagArray.length)];
-      tagContainer.appendChild(span);
-
-      spans = tagContainer.querySelectorAll("span");
-      for (let i = 0; i < spans.length; i++) {
-        spans[i].classList.add("removing");
-      }
-    }, 200);
-
-    setTimeout(function () {
-      clearInterval(interval);
-      if (spans) {
-        for (let i = 0; i < spans.length - 1; i++) {
-          tagContainer.removeChild(spans[i]);
-        }
-        setTimeout(function () {
-          if (spans && spans[spans.length - 1]) {
-            spans[spans.length - 1].classList.remove("blur");
-          }
-        }, 100);
-      }
-    }, 1000);
-  }
-
-  rollTagRoulette();
-
-  if (rollButton) {
-    rollButton.addEventListener("click", rollTagRoulette);
-    const cleanup = () => {
-      rollButton.removeEventListener("click", rollTagRoulette);
-      document.removeEventListener("astro:before-swap", cleanup);
+    const clearTimers = () => {
+      timers.forEach((timer) => {
+        window.clearInterval(timer);
+        window.clearTimeout(timer);
+      });
+      timers = [];
+      running = false;
     };
-    document.addEventListener("astro:before-swap", cleanup);
-  }
+
+    function rollTagRoulette() {
+      if (running || !tagArray.length) return;
+      running = true;
+      tagContainer.replaceChildren();
+
+      let spans: NodeListOf<HTMLSpanElement> | null = null;
+
+      const interval = window.setInterval(function () {
+        const span = document.createElement("span");
+        span.classList.add("ready", "blur");
+        span.innerText =
+          tagArray[Math.floor(Math.random() * tagArray.length)];
+        tagContainer.appendChild(span);
+
+        spans = tagContainer.querySelectorAll("span");
+        spans.forEach((item) => item.classList.add("removing"));
+      }, 200);
+      timers.push(interval);
+
+      const timeout = window.setTimeout(function () {
+        window.clearInterval(interval);
+        if (spans) {
+          for (let i = 0; i < spans.length - 1; i++) {
+            tagContainer.removeChild(spans[i]);
+          }
+          const settle = window.setTimeout(function () {
+            spans?.[spans.length - 1]?.classList.remove("blur");
+            running = false;
+          }, 100);
+          timers.push(settle);
+        } else {
+          running = false;
+        }
+      }, 1000);
+      timers.push(timeout);
+    }
+
+    rollTagRoulette();
+
+    if (rollButton) {
+      rollButton.addEventListener("click", rollTagRoulette);
+      cleanups.push(() =>
+        rollButton.removeEventListener("click", rollTagRoulette)
+      );
+    }
+    cleanups.push(clearTimers);
+  };
+
+  const cleanup = () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  };
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>(".roll").forEach(initRoulette);
+  }, cleanup);
 </script>

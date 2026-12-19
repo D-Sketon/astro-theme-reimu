@@ -198,8 +198,14 @@ body {
   transition: background 1s;
   text-autospace: normal;
   color: var(--color-default);
-  font-family: 'LXGW WenKai Screen', -apple-system, PingFang SC,
-    Microsoft YaHei, sans-serif;
+  font-family: var(
+    --font-family-body,
+    'LXGW WenKai Screen',
+    -apple-system,
+    PingFang SC,
+    Microsoft YaHei,
+    sans-serif
+  );
   transition: 0.3s;
   line-height: 1;
 }

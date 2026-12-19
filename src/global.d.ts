@@ -3,6 +3,7 @@ import type { FireworkConfig } from "./utils/config";
 declare global {
   interface Window {
     __FIREWORK_CONFIG__?: FireworkConfig;
+    __reimuThemeInitialized?: boolean;
     __REIMU_POST__?: {
       title: string;
       desc: string;

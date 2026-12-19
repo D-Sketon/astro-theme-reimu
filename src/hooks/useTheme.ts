@@ -5,10 +5,20 @@ export type Theme = "light" | "dark" | "auto";
 
 export default function useTheme(defaultTheme: Theme = "auto") {
   const isMatchDark = useMediaQuery("(prefers-color-scheme: dark)");
-  const [value, setValue] = useLocalStorage<Theme>(
-    "theme",
-    defaultTheme
-  );
+  const [value, setValue] = useLocalStorage<Theme>("theme", defaultTheme, {
+    serializer: JSON.stringify,
+    deserializer: (stored) => {
+      try {
+        const parsed = JSON.parse(stored);
+        if (parsed === "light" || parsed === "dark" || parsed === "auto") {
+          return parsed;
+        }
+      } catch {
+        // ignore invalid values and fall back to the default theme
+      }
+      return defaultTheme;
+    },
+  });
   const [theme, setTheme] = useState<Theme>(value);
 
   const colorMode =

@@ -49,6 +49,10 @@ const headerImage = cover || BANNER;
   <head>
     <ThemeScript />
     <CommonMeta title={title} description={description} keywords={keywords} />
+    <link
+      rel="stylesheet"
+      href={urlFor("fonts/lxgw-wenkai-screen/fonts.css")}
+    />
     <link rel="preload" as="image" href={urlFor(headerImage)} />
     <style>
       main {
@@ -95,9 +99,5 @@ const headerImage = cover || BANNER;
     <MobileNav isPost={isPost} headings={headings} toc={toc} />
     <div id="mask" class="hide"></div>
     <SidebarScript />
-    <script>
-      import { css } from "../assets/LXGWWenKaiScreen.ttf";
-      document.body.style.fontFamily = css.family as string;
-    </script>
   </body>
 </html>

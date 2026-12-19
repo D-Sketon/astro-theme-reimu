@@ -32,15 +32,33 @@ import { urlFor } from "../../utils/urlFor";
 </div>
 
 <script>
-  const loadSponsor = () => {
-    document.querySelector(".sponsor-button")?.addEventListener("click", () => {
-      document.querySelector(".sponsor-button")?.classList.toggle("active");
-      document.querySelector(".sponsor-tip")?.classList.toggle("active");
-      document.querySelector(".sponsor-qr")?.classList.toggle("active");
-    });
-  };
-  loadSponsor();
-  document.addEventListener("astro:after-swap", loadSponsor);
+  import { onPageLoad } from "../../utils/pageLoad";
+
+  let cleanupSponsor: (() => void) | undefined;
+
+  onPageLoad(
+    () => {
+      const button = document.querySelector<HTMLElement>(".sponsor-button");
+      if (!button) return;
+
+      const handler = () => {
+        button.classList.toggle("active");
+        button.parentElement
+          ?.querySelector(".sponsor-tip")
+          ?.classList.toggle("active");
+        button.parentElement
+          ?.querySelector(".sponsor-qr")
+          ?.classList.toggle("active");
+      };
+
+      button.addEventListener("click", handler);
+      cleanupSponsor = () => button.removeEventListener("click", handler);
+    },
+    () => {
+      cleanupSponsor?.();
+      cleanupSponsor = undefined;
+    }
+  );
 </script>
 
 <style lang="stylus">

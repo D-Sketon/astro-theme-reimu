@@ -3,6 +3,9 @@ dist/
 # generated types
 .astro/
 
+# generated font subsets
+/public/fonts/lxgw-wenkai-screen/
+
 # dependencies
 node_modules/
 

@@ -9,7 +9,6 @@ import icon from "astro-icon";
 import react from "@astrojs/react";
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
-import Font from 'vite-plugin-font';
 
 import mermaid, { remarkMermaidPlugin, rehypeMermaidPlugin } from './src/plugins/mermaid.mjs';
 import rehypeLazyLoadImage from './src/plugins/lazyLoadImage.mjs';
@@ -46,10 +45,5 @@ export default defineConfig({
     build: {
       cssTarget: ['chrome117', 'edge117', 'firefox121', 'safari16.4', 'ios16.4'],
     },
-    plugins: [
-     Font.vite({
-        scanFiles: ['src/**/*.{ts,tsx,js,jsx,md,mdx,astro,yml}']
-      }),
-    ]
   }
 });

@@ -4,7 +4,7 @@
     "strictNullChecks": true,
     "jsx": "react-jsx",
     "jsxImportSource": "react",
-    "types": ["vite-plugin-font/src/font"]
+    "types": []
   },
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist"]

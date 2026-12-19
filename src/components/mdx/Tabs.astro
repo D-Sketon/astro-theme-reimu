@@ -5,11 +5,10 @@ interface Props {
 }
 
 const { active = 1, center = false } = Astro.props;
-const tabsId = `tabs-${Math.random().toString(36).substring(2, 11)}`;
 const navClass = center ? "nav-tabs center" : "nav-tabs";
 ---
 
-<div class="tabs" id={tabsId} data-active={active}>
+<div class="tabs" data-active={active}>
   <ul class={navClass}>
     <div class="tab-indicator"></div>
   </ul>
@@ -98,16 +97,20 @@ div.tabs {
 }
 </style>
 
-<script is:inline define:vars={{ tabsId, active }}>
-  (function () {
-    const tabs = document.querySelector(`#${tabsId}`);
-    if (!tabs) return;
+<script>
+  import { onPageLoad } from "../../utils/pageLoad";
 
-    const navTabs = tabs.querySelector(".nav-tabs");
-    const tabContent = tabs.querySelector(".tab-content");
-    const tabPanes = Array.from(tabContent.querySelectorAll(".tab-pane"));
-    const indicator = navTabs.querySelector(".tab-indicator");
+  let cleanups: (() => void)[] = [];
 
+  const initTabs = (tabs: HTMLElement) => {
+    const navTabs = tabs.querySelector<HTMLUListElement>(".nav-tabs");
+    const tabContent = tabs.querySelector<HTMLElement>(".tab-content");
+    if (!navTabs || !tabContent) return;
+
+    const tabPanes = Array.from(
+      tabContent.querySelectorAll<HTMLElement>(".tab-pane")
+    );
+    const indicator = navTabs.querySelector<HTMLElement>(".tab-indicator");
     if (!tabPanes.length) return;
 
     tabPanes.forEach((pane, index) => {
@@ -123,10 +126,14 @@ div.tabs {
       navTabs.insertBefore(li, indicator);
     });
 
-    const tabItems = Array.from(navTabs.querySelectorAll(".tab"));
-    let currentTab = active - 1;
+    const tabItems = Array.from(
+      navTabs.querySelectorAll<HTMLElement>(".tab")
+    );
+    const active = Number(tabs.dataset.active ?? 1);
+    let currentTab = Number.isFinite(active) ? active - 1 : 0;
+    currentTab = Math.min(Math.max(currentTab, 0), tabItems.length - 1);
 
-    function updateIndicator(index) {
+    function updateIndicator(index: number) {
       const tab = tabItems[index];
       if (tab && indicator) {
         const left = tab.offsetLeft;
@@ -136,7 +143,7 @@ div.tabs {
       }
     }
 
-    function switchTab(index) {
+    function switchTab(index: number) {
       if (index < 0 || index >= tabItems.length) return;
 
       tabItems.forEach((item, i) => {
@@ -160,9 +167,9 @@ div.tabs {
     }
 
     tabItems.forEach((tab, index) => {
-      tab.addEventListener("click", () => {
-        switchTab(index);
-      });
+      const handler = () => switchTab(index);
+      tab.addEventListener("click", handler);
+      cleanups.push(() => tab.removeEventListener("click", handler));
     });
 
     switchTab(currentTab);
@@ -171,10 +178,15 @@ div.tabs {
       updateIndicator(currentTab);
     });
     observer.observe(navTabs);
-    const cleanup = () => {
-      observer.disconnect();
-      document.removeEventListener("astro:before-swap", cleanup);
-    };
-    document.addEventListener("astro:before-swap", cleanup);
-  })();
+    cleanups.push(() => observer.disconnect());
+  };
+
+  const cleanup = () => {
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  };
+
+  onPageLoad(() => {
+    document.querySelectorAll<HTMLElement>(".tabs").forEach(initTabs);
+  }, cleanup);
 </script>
