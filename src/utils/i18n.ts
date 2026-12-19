@@ -1,4 +1,3 @@
-
 import en from "../languages/en";
 import ja from "../languages/ja";
 import zhCn from "../languages/zh-cn";
@@ -6,59 +5,49 @@ import zhTw from "../languages/zh-tw";
 
 import { SITE } from "./config";
 
-const language = SITE.language.toLowerCase();
+type I18nDictionary = typeof en;
+type Language = "en" | "ja" | "zh-cn" | "zh-tw";
 
-const languages = ["en", "ja", "zh-cn", "zh-tw"];
-
-let i18n: Record<string, any> = {};
-
-const langMap: Record<string, any> = {
-  "en": en,
-  "ja": ja,
+const langMap: Record<Language, I18nDictionary> = {
+  en,
+  ja,
   "zh-cn": zhCn,
   "zh-tw": zhTw,
 };
 
-if (languages.includes(language)) {
-  i18n = langMap[language] || en;
-} else {
-  i18n = en;
-}
+const language = SITE.language.toLowerCase();
+const i18n: I18nDictionary =
+  language in langMap ? langMap[language as Language] : en;
+
+const lookup = (key: string): unknown => {
+  let result: unknown = i18n;
+  for (const part of key.split(".")) {
+    if (result === null || typeof result !== "object") return undefined;
+    result = (result as Record<string, unknown>)[part];
+  }
+  return result;
+};
+
+const format = (value: string, params: string | number, fallback: string) =>
+  value.replace("%s", String(params)) || fallback;
 
 export const __ = (key: string): string => {
-  const keys = key.split(".");
-  let result = i18n;
-  for (let k of keys) {
-    result = result[k];
-  }
-  return result as unknown as string || key;
+  const result = lookup(key);
+  return typeof result === "string" ? result : key;
 };
 
 export const _p = (key: string, params: string | number): string => {
-  const keys = key.split(".");
-  let result = i18n;
-  for (let k of keys) {
-    result = result[k];
+  const result = lookup(key);
+  if (typeof result === "string") {
+    return format(result, params, key);
   }
-  if (typeof params === "number" || !isNaN(Number(params))) {
-    if (typeof result === "string") {
-      // @ts-expect-error - ignore
-      return result.replace("%s", params) || key;
-    }
-    if (Number(params) <= 1) {
-      return result?.one?.replace("%s", params) || key;
-    } else {
-      return result?.other?.replace("%s", params) || key;
-    }
-  } else {
-    if (typeof result === "string") {
-      // @ts-expect-error - ignore
-      return result.replace("%s", params) || key;
-    }
-    return result?.other?.replace("%s", params) || key;
+  if (result && typeof result === "object") {
+    const forms = result as { one?: string; other?: string };
+    const template =
+      Number(params) <= 1 ? (forms.one ?? forms.other) : forms.other;
+    if (template) return format(template, params, key);
   }
+  return key;
 };
 
-export const getI18n = (): Record<string, any> => {
-  return i18n;
-};
+export const getI18n = (): I18nDictionary => i18n;

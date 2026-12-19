@@ -1,5 +1,9 @@
 import type { FireworkConfig } from "./utils/config";
 
+export type LoaderOptions =
+  | string
+  | { id?: string; [key: string]: string | number | boolean | undefined };
+
 declare global {
   interface Window {
     __FIREWORK_CONFIG__?: FireworkConfig;
@@ -14,13 +18,10 @@ declare global {
     diffY: number;
     loadScript: (
       src: string,
-      options: string | { id: string; [key: string]: any },
+      options: LoaderOptions,
       target?: HTMLElement
     ) => Promise<void>;
-    loadCSS: (
-      src: string,
-      options: string | { id: string; [key: string]: any }
-    ) => Promise<void>;
+    loadCSS: (src: string, options: LoaderOptions) => Promise<void>;
   }
 }
 

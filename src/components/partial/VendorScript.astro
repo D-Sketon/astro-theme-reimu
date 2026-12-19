@@ -38,7 +38,7 @@ import Clarity from "./Clarity.astro";
         script.async = true;
         if (id) script.id = id;
         for (const [key, value] of Object.entries(attrs)) {
-          script.setAttribute(key, value);
+          if (value !== undefined) script.setAttribute(key, String(value));
         }
         script.onload = () => resolve();
         script.onerror = (e) => reject(e);
@@ -70,7 +70,7 @@ import Clarity from "./Clarity.astro";
         link.href = src;
         if (id) link.id = id;
         for (const [key, value] of Object.entries(attrs)) {
-          link.setAttribute(key, value);
+          if (value !== undefined) link.setAttribute(key, String(value));
         }
         link.onload = () => resolve();
         link.onerror = (e) => reject(e);

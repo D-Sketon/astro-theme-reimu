@@ -4,7 +4,13 @@ import "@reimujs/aos/dist/aos.css";
 
 import { ClientRouter } from "astro:transitions";
 
-import { BANNER, PRELOADER, SITE, SIDEBAR } from "../utils/config";
+import {
+  BANNER,
+  BANNER_SRCSET,
+  PRELOADER,
+  SITE,
+  SIDEBAR,
+} from "../utils/config";
 import { urlFor } from "../utils/urlFor";
 import CommonMeta from "../components/partial/CommonMeta.astro";
 import VendorScript from "../components/partial/VendorScript.astro";
@@ -41,7 +47,7 @@ const {
   toc = true,
 } = Astro.props;
 
-const headerImage = cover || BANNER;
+const preloadImage = cover || (BANNER_SRCSET.enable ? undefined : BANNER);
 ---
 
 <!doctype html>
@@ -53,7 +59,11 @@ const headerImage = cover || BANNER;
       rel="stylesheet"
       href={urlFor("fonts/lxgw-wenkai-screen/fonts.css")}
     />
-    <link rel="preload" as="image" href={urlFor(headerImage)} />
+    {
+      preloadImage && (
+        <link rel="preload" as="image" href={urlFor(preloadImage)} />
+      )
+    }
     <style>
       main {
         position: relative;

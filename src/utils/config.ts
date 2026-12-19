@@ -1,3 +1,7 @@
+import type { FireworkOptions } from "mouse-firework";
+
+import config from "../config";
+
 export interface SiteConfig {
   title: string;
   subtitle: string;
@@ -74,11 +78,12 @@ export interface WalineConfig {
   enable: boolean;
   serverURL: string;
   lang: string;
-  locale: any;
+  locale: Record<string, string>;
   emoji: string[];
   meta: string[];
   requiredMeta: string[];
   wordLimit: number;
+  pageSize: number;
   pageview: boolean;
 }
 
@@ -170,7 +175,7 @@ export interface BannerSrcSetConfig {
 export interface FireworkConfig {
   enable: boolean;
   disable_on_mobile: boolean;
-  options: Record<string, any>;
+  options: FireworkOptions;
 }
 
 export interface HomeCategoriesConfig {
@@ -197,9 +202,7 @@ export interface SponsorConfig {
   qr?: { name: string; src: string }[];
 }
 
-import config from "../config";
-
-const typedConfig = config as {
+export interface ThemeConfig {
   site: SiteConfig;
   footer: FooterConfig;
   analytics: AnalyticsConfig;
@@ -225,7 +228,9 @@ const typedConfig = config as {
   outdate: OutdateConfig;
   share: string[];
   sponsor: SponsorConfig;
-};
+}
+
+const typedConfig: ThemeConfig = config;
 
 export const SITE = typedConfig.site;
 export const FOOTER = typedConfig.footer;
