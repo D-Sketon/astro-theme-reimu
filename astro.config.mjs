@@ -1,6 +1,7 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
+import { unified } from '@astrojs/markdown-remark';
 import astroExpressiveCode from 'astro-expressive-code';
 import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-sections';
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
@@ -10,15 +11,18 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import Font from 'vite-plugin-font';
 
-import mermaid from './src/plugins/mermaid.mjs';
+import mermaid, { remarkMermaidPlugin, rehypeMermaidPlugin } from './src/plugins/mermaid.mjs';
 import rehypeLazyLoadImage from './src/plugins/lazyLoadImage.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://example.com',
+  compressHTML: true,
   markdown: {
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex, rehypeLazyLoadImage],
+    processor: unified({
+      remarkPlugins: [remarkMath, remarkMermaidPlugin],
+      rehypePlugins: [rehypeKatex, rehypeLazyLoadImage, rehypeMermaidPlugin],
+    }),
     syntaxHighlight: false
   },
   integrations: [mermaid(), astroExpressiveCode({
@@ -39,6 +43,9 @@ export default defineConfig({
     plugins: [pluginCollapsibleSections(), pluginLineNumbers()]
   }), mdx(), sitemap(), icon(), react()],
   vite: {
+    build: {
+      cssTarget: ['chrome117', 'edge117', 'firefox121', 'safari16.4', 'ios16.4'],
+    },
     plugins: [
      Font.vite({
         scanFiles: ['src/**/*.{ts,tsx,js,jsx,md,mdx,astro,yml}']

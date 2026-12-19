@@ -17,7 +17,7 @@ function escapeHtml(text) {
 /**
  * Remark plugin to transform mermaid code blocks at the markdown level
  */
-function remarkMermaidPlugin(options = {}) {
+export function remarkMermaidPlugin(options = {}) {
   return async function transformer(tree, file) {
     const { visit } = await import('unist-util-visit');
 
@@ -97,7 +97,7 @@ function serializeHastChildren(children) {
  * Rehype plugin to transform mermaid code blocks
  * Converts ```mermaid code blocks to <pre class="mermaid">
  */
-function rehypeMermaidPlugin(options = {}) {
+export function rehypeMermaidPlugin(options = {}) {
   return async function transformer(tree, file) {
     const { visit } = await import('unist-util-visit');
 
@@ -153,30 +153,13 @@ export default function astroMermaid() {
   return {
     name: 'astro-mermaid',
     hooks: {
-      'astro:config:setup': async ({ config, updateConfig, logger }) => {
+      'astro:config:setup': async ({ updateConfig, logger }) => {
         logger.info('Setting up Mermaid integration');
 
-        // Log existing rehype plugins
-        logger.info('Existing rehype plugins:', config.markdown?.rehypePlugins?.length || 0);
-
-        // Always include mermaid.
-        const viteOptimizeDepsInclude = ['mermaid'];
-
-        // Update markdown config to use both remark and rehype plugins
         updateConfig({
-          markdown: {
-            remarkPlugins: [
-              ...(config.markdown?.remarkPlugins || []),
-              [remarkMermaidPlugin, { logger }]
-            ],
-            rehypePlugins: [
-              ...(config.markdown?.rehypePlugins || []),
-              [rehypeMermaidPlugin, { logger }]
-            ]
-          },
           vite: {
             optimizeDeps: {
-              include: viteOptimizeDepsInclude
+              include: ['mermaid']
             }
           }
         });
