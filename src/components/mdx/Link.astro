@@ -16,9 +16,9 @@ interface Props {
 
 const { slug, url, title, cover } = Astro.props;
 
-let finalTitle = "";
-let link = "";
-let description = "";
+let finalTitle: string;
+let link: string;
+let description: string;
 let finalCover: string | undefined = undefined;
 let isExternal = false;
 let showAutoCover = false;

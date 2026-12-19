@@ -1,10 +1,11 @@
 import js from "@eslint/js";
+import eslintReact from "@eslint-react/eslint-plugin";
 import eslintPluginAstro from "eslint-plugin-astro";
 import parser from "@typescript-eslint/parser";
 import tseslint from "@typescript-eslint/eslint-plugin";
-import reactPlugin from "eslint-plugin-react";
-import reactHooksPlugin from "eslint-plugin-react-hooks";
-import importPlugin from "eslint-plugin-import";
+import { importX } from "eslint-plugin-import-x";
+
+const eslintReactConfig = eslintReact.configs["recommended-typescript"];
 
 export default [
   {
@@ -35,9 +36,12 @@ export default [
   },
   {
     files: ["**/*.jsx", "**/*.tsx"],
+    ...eslintReactConfig,
     languageOptions: {
+      ...eslintReactConfig.languageOptions,
       parser: parser,
       parserOptions: {
+        ...eslintReactConfig.languageOptions?.parserOptions,
         project: "./tsconfig.json",
       },
       ecmaVersion: "latest",
@@ -48,20 +52,15 @@ export default [
       },
     },
     plugins: {
-      react: reactPlugin,
-      "react-hooks": reactHooksPlugin,
+      ...eslintReactConfig.plugins,
       "@typescript-eslint": tseslint,
     },
     rules: {
-      ...reactPlugin.configs.recommended.rules,
-      ...reactHooksPlugin.configs.recommended.rules,
-      "react/react-in-jsx-scope": "off",
-      "react-hooks/set-state-in-effect": "off",
+      ...eslintReactConfig.rules,
+      "@eslint-react/set-state-in-effect": "off",
     },
     settings: {
-      react: {
-        version: "detect",
-      },
+      ...eslintReactConfig.settings,
     },
   },
   {
@@ -75,10 +74,10 @@ export default [
   },
   {
     plugins: {
-      import: importPlugin,
+      "import-x": importX,
     },
     rules: {
-      "import/order": [
+      "import-x/order": [
         "error",
         {
           groups: [

@@ -15,7 +15,7 @@ export const urlFor = (path: string, absolute = false): string => {
     relativePath = relativePath.slice(base.length) || "/";
   }
 
-  let resolvedPath = "";
+  let resolvedPath: string;
   // if path starts with a slash, treat it as root-relative
   if (relativePath.startsWith("/")) {
     resolvedPath = `${base}${relativePath}`;

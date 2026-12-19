@@ -156,8 +156,8 @@ export default function SearchBox({
             <div id="reimu-hits">
               <ul>
                 {posts &&
-                  posts.map((post, index) => (
-                    <li className="reimu-hit-item" key={index}>
+                  posts.map((post) => (
+                    <li className="reimu-hit-item" key={post.id}>
                       <a
                         className="reimu-hit-item-link"
                         href={`${postUrlPrefix}/${post.id}`}

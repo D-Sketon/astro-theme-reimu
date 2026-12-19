@@ -11,7 +11,7 @@ const { type = "info", title } = Astro.props;
 
 const displayTitle = title || type.toUpperCase();
 
-let iconName = "";
+let iconName: string;
 switch (type) {
   case "info":
     iconName = "fa6-solid:circle-info";
