@@ -45,6 +45,9 @@ const hasComment =
     (WALINE.enable && WALINE.serverURL) ||
     (TWIKOO.enable && TWIKOO.envId) ||
     (DISQUS.enable && DISQUS.shortname && DISQUS.count));
+const showSponsor =
+  (SPONSOR?.enable && frontmatter.sponsor !== false) ||
+  Boolean(frontmatter.sponsor);
 ---
 
 <MarkdownLayout frontmatter={frontmatter} headings={headings}>
@@ -58,7 +61,7 @@ const hasComment =
     (tags.length || categories.length || COPYRIGHT.enable || hasComment) && (
       <footer class="article-footer" slot="footer">
         <Copyright frontmatter={frontmatter} url={url} />
-        {(SPONSOR?.enable && frontmatter.sponsor !== false || frontmatter.sponsor) && <Sponsor />}
+        {showSponsor && <Sponsor />}
         {SHARE?.length > 0 && frontmatter.share !== false && <Share post={post} />}
         <TaxonomyLinks kind="categories" items={categories} />
         <TaxonomyLinks kind="tags" items={tags} />

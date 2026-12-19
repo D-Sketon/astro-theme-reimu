@@ -11,10 +11,15 @@ import { FRIEND } from "../../utils/config";
             href={url}
             target="_blank"
             rel="noopener nofollow noreferrer"
-            target="_blank"
           />
           <div class="friend-icon-wrap">
-            <img src={avatar} alt={name} class="no-lightbox" />
+            <img
+              src={avatar}
+              alt={name}
+              class="no-lightbox"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
           <div class="friend-info-wrap">
             <div class="friend-name">{name}</div>

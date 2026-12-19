@@ -6,12 +6,15 @@
 .gallery-wall {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   justify-content: center;
   margin: 16px 0;
 }
 
 .photo-item {
+  flex: 1 1 calc(var(--gallery-ratio, 1.3333) * 200px);
+  height: 200px;
+  max-width: 100%;
   border-radius: 12px;
   overflow: hidden;
   transition: 0.3s;
@@ -21,6 +24,12 @@
   justify-content: center;
 }
 
+.photo-item a {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .photo-item:hover img {
   transform: scale(1.1);
 }
@@ -28,7 +37,7 @@
 .photo-item img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   object-fit: cover;
 }
 </style>
@@ -36,180 +45,55 @@
 <script>
   import { onPageLoad } from "../../utils/pageLoad";
 
-  type GalleryImage = {
-    width: number;
-    height: number;
-    aspectRatio: number;
-    url: string;
-    alt: string;
-    loaded: boolean;
-  };
-
-  let cleanups: (() => void)[] = [];
-
   const initGallery = (wall: HTMLElement) => {
-    let images: GalleryImage[] = [];
-    let resizeTimer: number | undefined;
-    let lastWidth = 0;
-    let destroyed = false;
+    const images = Array.from(wall.querySelectorAll<HTMLImageElement>("img"));
+    if (!images.length) return;
 
-    const imgElements = wall.querySelectorAll<HTMLImageElement>("img");
-    if (!imgElements.length) {
-      wall.classList.add("loaded");
-      return;
-    }
+    const fragment = document.createDocumentFragment();
 
-    imgElements.forEach((img) => {
-      images.push({
-        width: 800,
-        height: 600,
-        aspectRatio: 4 / 3,
-        url: img.src || img.dataset.src || "",
-        alt: img.alt || "Gallery Image",
-        loaded: false,
-      });
-    });
+    images.forEach((img) => {
+      const item = document.createElement("div");
+      item.className = "photo-item";
 
-    imgElements.forEach((img) => {
-      const parent = img.parentElement;
-      if (parent && parent.tagName === "P") {
-        parent.style.display = "none";
-      } else {
-        img.style.display = "none";
-      }
-    });
-
-    const renderPhotoWall = () => {
-      if (destroyed || !images.length) return;
-
-      const screenWidth = wall.offsetWidth || window.innerWidth - 40;
-      lastWidth = screenWidth;
-
-      const hiddenImages = Array.from(wall.children).filter(
-        (child) =>
-          child.tagName === "P" && (child as HTMLElement).style.display === "none"
+      const link = document.createElement("a");
+      link.className = "article-gallery-item";
+      link.href = img.src;
+      link.target = "_blank";
+      link.dataset.pswpWidth = String(
+        img.naturalWidth || Number(img.getAttribute("width")) || 800
       );
-      wall.innerHTML = "";
-      hiddenImages.forEach((img) => wall.appendChild(img));
+      link.dataset.pswpHeight = String(
+        img.naturalHeight || Number(img.getAttribute("height")) || 600
+      );
 
-      const rowHeight = 200;
-      const gap = 10;
-      const maxPerRow = 4;
+      const updateSize = () => {
+        if (!img.naturalWidth || !img.naturalHeight) return;
+        link.dataset.pswpWidth = String(img.naturalWidth);
+        link.dataset.pswpHeight = String(img.naturalHeight);
+        item.style.setProperty(
+          "--gallery-ratio",
+          String(img.naturalWidth / img.naturalHeight)
+        );
+      };
 
-      let row: GalleryImage[] = [];
-      let rowWidth = 0;
-      const rows: GalleryImage[][] = [];
-
-      images.forEach((img) => {
-        const scaledWidth = rowHeight * img.aspectRatio;
-
-        if (rowWidth + scaledWidth <= screenWidth && row.length < maxPerRow) {
-          row.push(img);
-          rowWidth += scaledWidth + gap;
-        } else {
-          if (row.length) rows.push(row);
-          row = [img];
-          rowWidth = scaledWidth + gap;
-        }
-      });
-
-      if (row.length) rows.push(row);
-
-      rows.forEach((row) => {
-        const rowDiv = document.createElement("div");
-        rowDiv.style.cssText = `display: flex; gap: ${gap}px; width: 100%; margin-bottom: ${gap}px;`;
-
-        row.forEach((img) => {
-          const item = document.createElement("div");
-          item.className = "photo-item";
-          const flex = row.length === 1 ? "1" : img.aspectRatio;
-          item.style.cssText = `flex: ${flex}; height: ${rowHeight}px;`;
-
-          const imgEl = document.createElement("img");
-          imgEl.alt = img.alt;
-          imgEl.style.cssText = "width: 100%; height: 100%; object-fit: cover;";
-          imgEl.src = img.url;
-          imgEl.loading = "lazy";
-
-          const link = document.createElement("a");
-          link.href = img.url;
-          link.dataset.pswpWidth = String(img.width);
-          link.dataset.pswpHeight = String(img.height);
-          link.target = "_blank";
-          link.className = "article-gallery-item";
-          link.style.cssText = "width: 100%; height: 100%";
-          link.appendChild(imgEl);
-
-          item.appendChild(link);
-          rowDiv.appendChild(item);
-        });
-
-        wall.appendChild(rowDiv);
-      });
-
-      document.dispatchEvent(new Event("reimu:image-updated"));
-    };
-
-    const loadImages = () => {
-      const loadPromises = images.map((imgData, index) => {
-        return new Promise<void>((resolve) => {
-          const img = new Image();
-          img.onload = () => {
-            if (!destroyed && images[index]) {
-              images[index].width = img.naturalWidth;
-              images[index].height = img.naturalHeight;
-              images[index].aspectRatio = img.naturalWidth / img.naturalHeight;
-              images[index].loaded = true;
-            }
-            resolve();
-          };
-          img.onerror = () => {
-            if (!destroyed && images[index]) {
-              images[index].loaded = true;
-            }
-            resolve();
-          };
-          img.src = imgData.url;
-        });
-      });
-
-      Promise.all(loadPromises)
-        .then(() => {
-          if (destroyed) return;
-          wall.classList.add("loaded");
-          renderPhotoWall();
-        })
-        .catch((error) => console.error("图片加载失败:", error));
-    };
-
-    renderPhotoWall();
-    loadImages();
-
-    const observer = new ResizeObserver((entries) => {
-      if (destroyed) return;
-      const newWidth = entries[0].contentRect.width;
-      if (Math.abs(newWidth - lastWidth) > 1) {
-        if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(renderPhotoWall, 250);
+      if (img.complete && img.naturalWidth) {
+        updateSize();
+      } else {
+        img.addEventListener("load", updateSize, { once: true });
       }
-    });
-    observer.observe(wall);
 
-    cleanups.push(() => {
-      destroyed = true;
-      observer.disconnect();
-      if (resizeTimer !== undefined) window.clearTimeout(resizeTimer);
+      link.appendChild(img);
+      item.appendChild(link);
+      fragment.appendChild(item);
     });
-  };
 
-  const cleanup = () => {
-    cleanups.forEach((fn) => fn());
-    cleanups = [];
+    wall.replaceChildren(fragment);
+    document.dispatchEvent(new Event("reimu:image-updated"));
   };
 
   onPageLoad(() => {
     document
       .querySelectorAll<HTMLElement>(".gallery-wall")
       .forEach(initGallery);
-  }, cleanup);
+  });
 </script>

@@ -14,10 +14,11 @@ type Props = {
 };
 
 const { comment } = Astro.props;
+const showWaline = WALINE.enable && Boolean(WALINE.serverURL);
 ---
 
 {comment && VALINE.enable && <ValineComment />}
-{comment && WALINE.enable && <WalineComment />}
+{comment && showWaline && <WalineComment />}
 {comment && GITALK.enable && <GitalkComment />}
 {comment && GISCUS.enable && <GiscusComment />}
 {comment && TWIKOO.enable && <TwikooComment />}
