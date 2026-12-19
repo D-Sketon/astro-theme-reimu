@@ -4,7 +4,6 @@ import { Icon } from "astro-icon/components";
 
 import { BANNER } from "../../utils/config";
 import { getPosts } from "../../utils/posts";
-import { stripHTML } from "../../utils/stripHTML";
 import { urlFor } from "../../utils/urlFor";
 
 interface Props {
@@ -41,11 +40,10 @@ if (slug) {
     finalCover = cover || post.data.cover || BANNER;
   }
 
-  description = post.data.excerpt || post.data.description || "";
-  if (!description && post?.rendered?.html) {
-    description = stripHTML(post?.rendered.html).slice(0, 100);
-  }
-  description = description.replace(/\s/g, " ");
+  description = (post.data.excerpt || post.data.description || "").replace(
+    /\s/g,
+    " "
+  );
 } else if (url) {
   isExternal = true;
   link = url;

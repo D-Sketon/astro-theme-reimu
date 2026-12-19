@@ -3,7 +3,6 @@ import type { CollectionEntry } from "astro:content";
 
 import { BANNER, SITE } from "../../utils/config";
 import { urlFor } from "../../utils/urlFor";
-import { stripHTML } from "../../utils/stripHTML";
 
 type Props = {
   post: CollectionEntry<"blog">;
@@ -18,10 +17,7 @@ const postUrl = urlFor(`blog/${post.id}`, true);
   is:inline
   define:vars={{
     title: post.data.title,
-    desc:
-      post.data.excerpt ||
-      post.data.description ||
-      stripHTML(post?.rendered?.html || "").slice(0, 100),
+    desc: post.data.excerpt || post.data.description || post.data.title,
     cover: absoluteCoverUrl,
     author: post.data.author || SITE.author,
     url: postUrl,
@@ -46,8 +42,60 @@ const postUrl = urlFor(`blog/${post.id}`, true);
         document.querySelector<HTMLElement>(".share-icon-weixin");
       if (!weixinIcon) return;
 
+      let disposed = false;
+      let generating = false;
+
       const $id = <T extends HTMLElement>(selector: string) =>
         weixinIcon.querySelector<T>(selector);
+
+      const generateImage = async () => {
+        const post = window.__REIMU_POST__;
+        if (!post) return;
+
+        generating = true;
+        const { cover, desc, title, author, url } = post;
+
+        const banner = $id<HTMLImageElement>("#share-weixin-banner");
+        if (banner) banner.src = cover;
+        const titleEl = $id<HTMLDivElement>("#share-weixin-title");
+        if (titleEl) titleEl.innerText = title;
+        const descEl = $id<HTMLDivElement>("#share-weixin-desc");
+        if (descEl) descEl.innerText = desc;
+        const authorEl = $id<HTMLDivElement>("#share-weixin-author");
+        if (authorEl) authorEl.innerText = "By: " + author;
+
+        try {
+          const QRCode = await import("qrcode");
+          const dataUrl = await new Promise<string>((resolve, reject) => {
+            QRCode.toDataURL(url, (error, value) => {
+              if (error) reject(error);
+              else resolve(value);
+            });
+          });
+          if (disposed) return;
+
+          const qr = $id<HTMLImageElement>("#share-weixin-qr");
+          if (qr) qr.src = dataUrl;
+          const dom = $id(".share-weixin-dom");
+          const canvas = $id(".share-weixin-canvas");
+          if (!dom || !canvas) return;
+
+          const { snapdom } = await import("@zumer/snapdom");
+          if (disposed) return;
+
+          try {
+            canvas.appendChild(await snapdom.toPng(dom));
+          } catch {
+            if (disposed) return;
+            $id("#share-weixin-banner")?.remove();
+            canvas.appendChild(await snapdom.toPng(dom));
+          }
+        } catch (error) {
+          console.error(error);
+        } finally {
+          generating = false;
+        }
+      };
 
       const handler = function (this: HTMLElement, e: Event) {
         const shareWeixin = $id<HTMLElement>("#share-weixin");
@@ -80,61 +128,19 @@ const postUrl = urlFor(`blog/${post.id}`, true);
           }
         }
 
-        if ($id(".share-weixin-canvas")?.children.length) {
+        if ($id(".share-weixin-canvas")?.children.length || generating) {
           return;
         }
 
-        const post = window.__REIMU_POST__;
-        if (!post) return;
-        const { cover, desc, title, author, url } = post;
-
-        const banner = $id<HTMLImageElement>("#share-weixin-banner");
-        if (banner) banner.src = cover;
-        const titleEl = $id<HTMLDivElement>("#share-weixin-title");
-        if (titleEl) titleEl.innerText = title;
-        const descEl = $id<HTMLDivElement>("#share-weixin-desc");
-        if (descEl) descEl.innerText = desc;
-        const authorEl = $id<HTMLDivElement>("#share-weixin-author");
-        if (authorEl) authorEl.innerText = "By: " + author;
-
-        import("qrcode").then((QRCode) => {
-          QRCode.toDataURL(url, function (error, dataUrl) {
-            if (error) {
-              console.error(error);
-              return;
-            }
-            const qr = $id<HTMLImageElement>("#share-weixin-qr");
-            if (qr) qr.src = dataUrl;
-            const dom = $id(".share-weixin-dom");
-            const canvas = $id(".share-weixin-canvas");
-            if (!dom || !canvas) return;
-
-            import("@zumer/snapdom").then(({ snapdom }) => {
-              snapdom
-                .toPng(dom)
-                .then((img) => {
-                  canvas.appendChild(img);
-                })
-                .catch(() => {
-                  // we assume that the error is caused by the browser's security policy
-                  // so we will remove the banner and try again
-                  $id("#share-weixin-banner")?.remove();
-                  snapdom
-                    .toPng(dom)
-                    .then((img) => {
-                      canvas.appendChild(img);
-                    })
-                    .catch(() => {
-                      console.error("Failed to generate weixin share image.");
-                    });
-                });
-            });
-          });
-        });
+        void generateImage();
       };
 
       weixinIcon.addEventListener("click", handler);
-      cleanupShare = () => weixinIcon.removeEventListener("click", handler);
+      cleanupShare = () => {
+        disposed = true;
+        generating = false;
+        weixinIcon.removeEventListener("click", handler);
+      };
     },
     () => {
       cleanupShare?.();

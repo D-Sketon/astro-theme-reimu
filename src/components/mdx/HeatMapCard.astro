@@ -30,13 +30,15 @@ const heatmapConfigJson = JSON.stringify({
 }).replace(/</g, "\\u003c");
 ---
 
-<div id="heatmap-tooltip"></div>
-<div id="heatmap"></div>
-<script
-  id="heatmap-config"
-  type="application/json"
-  set:html={heatmapConfigJson}
-></script>
+<div class="heatmap-card">
+  <div class="heatmap-tooltip"></div>
+  <div class="heatmap"></div>
+  <script
+    class="heatmap-config"
+    type="application/json"
+    set:html={heatmapConfigJson}
+  ></script>
+</div>
 
 <script>
   import { onPageLoad } from "../../utils/pageLoad";
@@ -67,12 +69,35 @@ const heatmapConfigJson = JSON.stringify({
     article?: WordForms;
   };
 
-  let articlesData: ArticleData[] = [];
-  let i18n: HeatmapI18n = {};
-  let levelStandard = "1000,5000,10000";
-  let currentDate = new Date();
-  let heatmapTooltip: HTMLElement | null = null;
-  let closeOutsideHandler: ((event: MouseEvent) => void) | null = null;
+  let cleanups: (() => void)[] = [];
+
+  const initHeatmap = (card: HTMLElement) => {
+    const configEl = card.querySelector<HTMLScriptElement>(".heatmap-config");
+    const heatmap = card.querySelector<HTMLElement>(".heatmap");
+    let heatmapTooltip = card.querySelector<HTMLElement>(".heatmap-tooltip");
+    if (!configEl || !heatmap || !heatmapTooltip) return;
+
+    let articlesData: ArticleData[] = [];
+    let i18n: HeatmapI18n = {};
+    let levelStandard = "1000,5000,10000";
+    let currentDate = new Date();
+    let closeOutsideHandler: ((event: MouseEvent) => void) | null = null;
+
+    try {
+      const config = JSON.parse(configEl.textContent || "{}") as {
+        articlesData?: ArticleData[];
+        i18n?: HeatmapI18n;
+        levelStandard?: string;
+      };
+      articlesData = config.articlesData ?? [];
+      i18n = config.i18n ?? {};
+      levelStandard = config.levelStandard ?? "1000,5000,10000";
+    } catch (error) {
+      console.error("Failed to parse heatmap config:", error);
+      return;
+    }
+
+    currentDate = new Date();
 
   function _p(key: string, params: number | string) {
     const keys = key.split(".");
@@ -228,7 +253,11 @@ const heatmapConfigJson = JSON.stringify({
 
     closeOutsideHandler = function closeTooltipOnClickOutside(e: MouseEvent) {
       const target = e.target;
-      if (target instanceof Element && target.classList.contains("tile")) {
+      if (
+        target instanceof Element &&
+        card.contains(target) &&
+        target.closest(".tile")
+      ) {
         return;
       }
       if (
@@ -436,39 +465,26 @@ const heatmapConfigJson = JSON.stringify({
     }));
   }
 
+    cleanups.push(() => {
+      if (closeOutsideHandler) {
+        document.removeEventListener("click", closeOutsideHandler);
+        closeOutsideHandler = null;
+      }
+      hideTooltip();
+    });
+
+    createCalendar(heatmap, transformArticlesData(articlesData));
+  };
+
   const cleanup = () => {
-    if (closeOutsideHandler) {
-      document.removeEventListener("click", closeOutsideHandler);
-      closeOutsideHandler = null;
-    }
-    hideTooltip();
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
   };
 
   onPageLoad(() => {
-    const configEl = document.querySelector<HTMLScriptElement>(
-      "#heatmap-config"
-    );
-    const heatmap = document.querySelector<HTMLElement>("#heatmap");
-    heatmapTooltip = document.querySelector<HTMLElement>("#heatmap-tooltip");
-
-    if (!configEl || !heatmap || !heatmapTooltip) return;
-
-    try {
-      const config = JSON.parse(configEl.textContent || "{}") as {
-        articlesData?: ArticleData[];
-        i18n?: HeatmapI18n;
-        levelStandard?: string;
-      };
-      articlesData = config.articlesData ?? [];
-      i18n = config.i18n ?? {};
-      levelStandard = config.levelStandard ?? "1000,5000,10000";
-    } catch (error) {
-      console.error("Failed to parse heatmap config:", error);
-      return;
-    }
-
-    currentDate = new Date();
-    createCalendar(heatmap, transformArticlesData(articlesData));
+    document
+      .querySelectorAll<HTMLElement>(".heatmap-card")
+      .forEach(initHeatmap);
   }, cleanup);
 </script>
 
@@ -567,7 +583,7 @@ const heatmapConfigJson = JSON.stringify({
     cursor: pointer;
   }
 
-  #heatmap-tooltip {
+  .heatmap-tooltip {
     position: fixed;
     z-index: 1000;
     padding: 8px;
@@ -581,7 +597,7 @@ const heatmapConfigJson = JSON.stringify({
     display: none;
   }
 
-  #heatmap-tooltip ul {
+  .heatmap-tooltip ul {
     margin: 0 20px;
     line-height: 1.8em;
     list-style: disc;
@@ -589,34 +605,34 @@ const heatmapConfigJson = JSON.stringify({
     margin-bottom: 0.9em;
   }
 
-  #heatmap-tooltip li:hover::marker {
+  .heatmap-tooltip li:hover::marker {
     transition: color 0.2s;
     color: var(--red-1);
   }
 
-  #heatmap-tooltip a {
+  .heatmap-tooltip a {
     color: var(--color-link);
     text-decoration: none;
     word-break: break-word;
   }
 
-  #heatmap-tooltip a:hover {
+  .heatmap-tooltip a:hover {
     text-decoration: underline;
   }
 
-  #heatmap-tooltip .tooltip-header {
+  .heatmap-tooltip .tooltip-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
 
-  #heatmap-tooltip .tooltip-header-content {
+  .heatmap-tooltip .tooltip-header-content {
     font-weight: bold;
     font-size: 16px;
     color: var(--color-default);
   }
 
-  #heatmap-tooltip .tooltip-close {
+  .heatmap-tooltip .tooltip-close {
     padding: 0 0 0 8px;
     color: var(--color-link);
     font-weight: bold;
@@ -624,7 +640,7 @@ const heatmapConfigJson = JSON.stringify({
     cursor: pointer;
   }
 
-  #heatmap-tooltip .tooltip-content {
+  .heatmap-tooltip .tooltip-content {
     max-height: 300px;
     overflow-y: auto;
     line-height: 1.2;

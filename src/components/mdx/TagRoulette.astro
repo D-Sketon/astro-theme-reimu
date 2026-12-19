@@ -83,15 +83,18 @@ const {
     if (!tagContainer) return;
 
     const tagArray = (roll.dataset.tags || "").split(",");
-    let timers: number[] = [];
+    let intervalId: number | undefined;
+    let timeoutId: number | undefined;
+    let settleId: number | undefined;
     let running = false;
 
     const clearTimers = () => {
-      timers.forEach((timer) => {
-        window.clearInterval(timer);
-        window.clearTimeout(timer);
-      });
-      timers = [];
+      if (intervalId !== undefined) window.clearInterval(intervalId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+      if (settleId !== undefined) window.clearTimeout(settleId);
+      intervalId = undefined;
+      timeoutId = undefined;
+      settleId = undefined;
       running = false;
     };
 
@@ -102,7 +105,7 @@ const {
 
       let spans: NodeListOf<HTMLSpanElement> | null = null;
 
-      const interval = window.setInterval(function () {
+      intervalId = window.setInterval(function () {
         const span = document.createElement("span");
         span.classList.add("ready", "blur");
         span.innerText =
@@ -112,24 +115,27 @@ const {
         spans = tagContainer.querySelectorAll("span");
         spans.forEach((item) => item.classList.add("removing"));
       }, 200);
-      timers.push(interval);
 
-      const timeout = window.setTimeout(function () {
-        window.clearInterval(interval);
-        if (spans) {
+      timeoutId = window.setTimeout(function () {
+        if (intervalId !== undefined) {
+          window.clearInterval(intervalId);
+          intervalId = undefined;
+        }
+        timeoutId = undefined;
+
+        if (spans?.length) {
           for (let i = 0; i < spans.length - 1; i++) {
             tagContainer.removeChild(spans[i]);
           }
-          const settle = window.setTimeout(function () {
+          settleId = window.setTimeout(function () {
             spans?.[spans.length - 1]?.classList.remove("blur");
+            settleId = undefined;
             running = false;
           }, 100);
-          timers.push(settle);
         } else {
           running = false;
         }
       }, 1000);
-      timers.push(timeout);
     }
 
     rollTagRoulette();
