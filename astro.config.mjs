@@ -1,29 +1,29 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import { unified } from '@astrojs/markdown-remark';
+import { satteri } from '@astrojs/markdown-satteri';
+import { satteriKatex } from 'satteri-katex';
 import astroExpressiveCode from 'astro-expressive-code';
 import { pluginCollapsibleSections } from '@expressive-code/plugin-collapsible-sections';
 import { pluginLineNumbers } from '@expressive-code/plugin-line-numbers';
 import icon from "astro-icon";
-import remarkMath from 'remark-math';
-import rehypeKatex from 'rehype-katex';
+import mermaid from 'astro-mermaid';
 
-import mermaid, { remarkMermaidPlugin, rehypeMermaidPlugin } from './src/plugins/mermaid.mjs';
-import rehypeLazyLoadImage from './src/plugins/lazyLoadImage.mjs';
+import { satteriLazyLoadImage } from './src/plugins/lazyLoadImage.mjs';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://example.com',
   compressHTML: true,
   markdown: {
-    processor: unified({
-      remarkPlugins: [remarkMath, remarkMermaidPlugin],
-      rehypePlugins: [rehypeKatex, rehypeLazyLoadImage, rehypeMermaidPlugin],
+    processor: satteri({
+      features: { math: true, rawHtml: true },
+      mdastPlugins: [satteriKatex()],
+      hastPlugins: [satteriLazyLoadImage()],
     }),
     syntaxHighlight: false
   },
-  integrations: [mermaid(), astroExpressiveCode({
+  integrations: [mermaid({ autoTheme: true, enableLog: false }), astroExpressiveCode({
     // You can use any of the themes bundled with Shiki by name,
     // specify a path to JSON theme file, or pass an instance
     // of the `ExpressiveCodeTheme` class here:
