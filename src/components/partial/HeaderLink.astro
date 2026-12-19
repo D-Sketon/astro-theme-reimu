@@ -65,7 +65,7 @@ const { href, ...props } = Astro.props;
     font-weight: 400;
     transform: rotate(90deg);
     transition: transform 0.3s, color 0.3s;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
     will-change: transform;
   }
 </style>

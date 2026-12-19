@@ -12,7 +12,7 @@
   z-index: 999;
   user-select: none;
   transition: opacity 1s;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   appearance: none;
 
   img {

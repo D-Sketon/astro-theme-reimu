@@ -8,6 +8,7 @@ import {
   BANNER,
   BANNER_SRCSET,
   PRELOADER,
+  REIMU_CURSOR,
   SITE,
   SIDEBAR,
 } from "../utils/config";
@@ -48,10 +49,18 @@ const {
 } = Astro.props;
 
 const preloadImage = cover || (BANNER_SRCSET.enable ? undefined : BANNER);
+const cursorClass = REIMU_CURSOR.enable ? "reimu-cursor" : undefined;
+const cursorStyle = REIMU_CURSOR.enable
+  ? [
+      `--cursor-default: url('${urlFor(REIMU_CURSOR.cursor.default)}'), auto`,
+      `--cursor-pointer: url('${urlFor(REIMU_CURSOR.cursor.pointer)}'), pointer`,
+      `--cursor-text: url('${urlFor(REIMU_CURSOR.cursor.text)}'), text`,
+    ].join("; ")
+  : undefined;
 ---
 
 <!doctype html>
-<html lang={SITE.language}>
+<html lang={SITE.language} class={cursorClass} style={cursorStyle}>
   <head>
     <ThemeScript />
     <CommonMeta title={title} description={description} keywords={keywords} />

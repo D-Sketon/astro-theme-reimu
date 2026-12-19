@@ -69,6 +69,7 @@ This theme is an Astro port of [hexo-theme-reimu](https://github.com/D-Sketon/he
 - ⚡ Loading animation
 - 🎨 AOS scroll animation
 - 🎯 Mouse effects
+- 🖱️ Reimu cursor
 
 ### Navigation & Structure
 
@@ -557,6 +558,21 @@ export default {
     disable_on_mobile: false, // Disable on mobile
     options: {
       // Detailed configuration please refer to mouse-firework documentation
+    },
+  },
+};
+```
+
+##### Reimu Cursor
+
+```typescript
+export default {
+  reimu_cursor: {
+    enable: true, // Enable Reimu cursor
+    cursor: {
+      default: "/images/cursor/reimu-cursor-default.png",
+      pointer: "/images/cursor/reimu-cursor-pointer.png",
+      text: "/images/cursor/reimu-cursor-text.png",
     },
   },
 };

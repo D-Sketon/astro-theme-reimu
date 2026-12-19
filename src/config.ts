@@ -1,4 +1,6 @@
-export default {
+import type { ThemeConfig } from "./utils/config";
+
+const config = {
   site: {
     title: "My Blog",
     subtitle: "My Blog Subtitle",
@@ -234,6 +236,14 @@ export default {
       ],
     },
   },
+  reimu_cursor: {
+    enable: true,
+    cursor: {
+      default: "/images/cursor/reimu-cursor-default.png",
+      pointer: "/images/cursor/reimu-cursor-pointer.png",
+      text: "/images/cursor/reimu-cursor-text.png",
+    },
+  },
   // show categories card on home page
   home_categories: {
     enable: false,
@@ -271,4 +281,6 @@ export default {
       // { name: "微信", src: "/sponsor/wechat.png" },
     ],
   },
-};
+} satisfies ThemeConfig;
+
+export default config;

@@ -93,7 +93,7 @@ const showToc = isPost && toc && headings.length > 0;
       margin: 20px;
       transition: 0.3s;
       will-change: transform;
-      cursor: pointer;
+      cursor: var(--cursor-pointer, pointer);
 
       &:hover {
         transform: scale(1.05);

@@ -125,7 +125,7 @@
   summary {
     font-size: 1.1em;
     font-weight: bold;
-    cursor: var(--cursor-pointer) !important;
+    cursor: var(--cursor-pointer, pointer) !important;
     padding: 8px;
     border: none;
     border-radius: 8px;

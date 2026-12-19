@@ -69,6 +69,7 @@
 - ⚡ 加载动画
 - 🎨 AOS 滚动动画
 - 🎯 鼠标特效
+- 🖱️ 灵梦鼠标指针
 
 ### 导航与结构
 
@@ -557,6 +558,21 @@ export default {
     disable_on_mobile: false, // 是否在移动端禁用
     options: {
       // 详细配置请参考 mouse-firework 文档
+    },
+  },
+};
+```
+
+##### 灵梦鼠标指针
+
+```typescript
+export default {
+  reimu_cursor: {
+    enable: true, // 是否启用灵梦鼠标指针
+    cursor: {
+      default: "/images/cursor/reimu-cursor-default.png",
+      pointer: "/images/cursor/reimu-cursor-pointer.png",
+      text: "/images/cursor/reimu-cursor-text.png",
     },
   },
 };

@@ -580,7 +580,7 @@ const heatmapConfigJson = JSON.stringify({
 
   i.tile:hover {
     outline: 1px solid var(--red-2);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
 
   .heatmap-tooltip {
@@ -637,7 +637,7 @@ const heatmapConfigJson = JSON.stringify({
     color: var(--color-link);
     font-weight: bold;
     font-size: 12px;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
 
   .heatmap-tooltip .tooltip-content {
@@ -686,7 +686,7 @@ const heatmapConfigJson = JSON.stringify({
   .year-option {
     padding: 4px 20px;
     border-radius: 8px;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
 
   .year-option:hover {

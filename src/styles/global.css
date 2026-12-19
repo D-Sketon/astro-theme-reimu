@@ -33,6 +33,10 @@
   --shadow-card: 0 0 10px 2px var(--color-hover-shadow);
   --shadow-card-hover: 0 0 10px 4px var(--color-hover-shadow);
   --shadow-red-6-shadow: 0 0 8px var(--color-red-6-shadow);
+
+  --cursor-default: default;
+  --cursor-pointer: pointer;
+  --cursor-text: text;
 }
 
 [data-theme="dark"]:root {
@@ -266,4 +270,55 @@ body {
 [data-aos^="fade"],
 [data-aos^="zoom"] {
   transition-property: all !important;
+}
+
+html.reimu-cursor,
+html.reimu-cursor body {
+  cursor: var(--cursor-default, auto);
+}
+
+html.reimu-cursor #main :is(p, span, code, kbd),
+html.reimu-cursor
+  :is(
+    input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="image"]),
+    textarea
+  ) {
+  cursor: var(--cursor-text, text) !important;
+}
+
+html.reimu-cursor
+  :is(
+    a,
+    button,
+    [role="button"],
+    summary,
+    select,
+    input[type="button"],
+    input[type="submit"],
+    input[type="reset"],
+    input[type="checkbox"],
+    input[type="radio"],
+    input[type="range"],
+    input[type="file"],
+    input[type="color"],
+    input[type="image"]
+  ),
+html.reimu-cursor
+  #main :is(a, button, [role="button"], summary, select) {
+  cursor: var(--cursor-pointer, pointer) !important;
+}
+
+html.reimu-cursor
+  :is(a, button, [role="button"], summary, select) *,
+html.reimu-cursor
+  #main :is(a, button, [role="button"], summary, select) * {
+  cursor: inherit !important;
+}
+
+html.reimu-cursor #main nav span {
+  cursor: var(--cursor-default, auto) !important;
+}
+
+html.reimu-cursor #main nav :is(a, button, [role="button"]) span {
+  cursor: inherit !important;
 }

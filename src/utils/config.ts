@@ -154,6 +154,15 @@ export interface PreloaderConfig {
   rotate: boolean;
 }
 
+export interface ReimuCursorConfig {
+  enable: boolean;
+  cursor: {
+    default: string;
+    pointer: string;
+    text: string;
+  };
+}
+
 export interface SidebarConfig {
   position: "left" | "right";
   avatar: string;
@@ -222,6 +231,7 @@ export interface ThemeConfig {
   banner: string;
   banner_srcset: BannerSrcSetConfig;
   firework: FireworkConfig;
+  reimu_cursor?: ReimuCursorConfig;
   home_categories: HomeCategoriesConfig;
   widgets: string[];
   triangle_badge: TriangleBadgeConfig;
@@ -252,6 +262,14 @@ export const MENU = typedConfig.menu;
 export const BANNER = typedConfig.banner;
 export const BANNER_SRCSET = typedConfig.banner_srcset;
 export const FIREWORK = typedConfig.firework;
+export const REIMU_CURSOR = typedConfig.reimu_cursor ?? {
+  enable: false,
+  cursor: {
+    default: "/images/cursor/reimu-cursor-default.png",
+    pointer: "/images/cursor/reimu-cursor-pointer.png",
+    text: "/images/cursor/reimu-cursor-text.png",
+  },
+};
 export const HOME_CATEGORIES = typedConfig.home_categories;
 export const TRIANGLE_BADGE = typedConfig.triangle_badge;
 export const OUTDATE = typedConfig.outdate;
