@@ -1,0 +1,67 @@
+---
+import { Icon } from "astro-icon/components";
+
+import { __ } from "../../utils/i18n";
+
+type Props = {
+  className?: string;
+};
+
+const { className } = Astro.props;
+const searchLabel = __("search");
+---
+
+<button
+  type="button"
+  class:list={["search-toggle", className]}
+  data-search-toggle
+  aria-label={searchLabel}
+>
+  <Icon name="fa6-solid:magnifying-glass" size={14} />
+</button>
+
+<style is:global>
+  .search-toggle {
+    box-sizing: content-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 20px 15px;
+    background: none;
+    border: 0;
+    font: inherit;
+    line-height: 0;
+    appearance: none;
+  }
+</style>
+
+<script>
+  const openSearch = () => {
+    const popup = document.querySelector<HTMLElement>(".popup");
+    if (!popup) return;
+
+    const scrollWidth =
+      window.innerWidth - document.documentElement.offsetWidth;
+    document.querySelector("#mask")?.classList.remove("hide");
+    document.body.style.overflow = "hidden";
+    popup.classList.add("show");
+    document.dispatchEvent(new CustomEvent("reimu-search-open"));
+    document
+      .querySelector<HTMLInputElement>("#reimu-search-input input")
+      ?.focus();
+
+    const headerNav = document.querySelector<HTMLElement>("#header-nav");
+    if (headerNav) headerNav.style.marginRight = scrollWidth + "px";
+    document.documentElement.style.marginRight = scrollWidth + "px";
+  };
+
+  document.addEventListener("click", (event) => {
+    const button =
+      event.target instanceof Element &&
+      event.target.closest("[data-search-toggle]");
+    if (!button) return;
+    openSearch();
+  });
+</script>

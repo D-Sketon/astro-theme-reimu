@@ -126,11 +126,10 @@ pnpm run preview
 │   │   └── taichi.png
 │   └── robots.txt
 ├── src/
-│   ├── components/      # Astro/React 组件
+│   ├── components/      # Astro 组件
 │   ├── content/         # 内容集合
 │   │   └── blog/        # 博客文章
 │   ├── content.config.ts# 内容集合配置
-│   ├── hooks/           # React Hooks
 │   ├── languages/       # i18n 语言文件
 │   │   ├── en.ts
 │   │   ├── zh-cn.ts

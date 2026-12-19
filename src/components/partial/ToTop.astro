@@ -1,0 +1,56 @@
+---
+import { Icon } from "astro-icon/components";
+
+import "../../styles/top.stylus";
+
+type Props = {
+  imageUrl: string;
+};
+
+const { imageUrl } = Astro.props;
+---
+
+<button
+  type="button"
+  class="sidebar-top"
+  aria-label="Back to top"
+  style="opacity: 0"
+>
+  <img src={imageUrl} height={50} width={50} alt="backtop" />
+  <Icon name="fa6-solid:arrow-up" class="arrow-up" size={30} />
+</button>
+
+<script>
+  import { onPageLoad } from "../../utils/pageLoad";
+
+  let cleanupTop: (() => void) | undefined;
+
+  onPageLoad(
+    () => {
+      const button = document.querySelector<HTMLElement>(".sidebar-top");
+      if (!button) return;
+
+      const updateOpacity = () => {
+        button.style.opacity =
+          document.documentElement.scrollTop < 10 ? "0" : "1";
+      };
+
+      const handleClick = () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      };
+
+      updateOpacity();
+      window.addEventListener("scroll", updateOpacity, { passive: true });
+      button.addEventListener("click", handleClick);
+
+      cleanupTop = () => {
+        window.removeEventListener("scroll", updateOpacity);
+        button.removeEventListener("click", handleClick);
+        cleanupTop = undefined;
+      };
+    },
+    () => {
+      cleanupTop?.();
+    }
+  );
+</script>

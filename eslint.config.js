@@ -1,11 +1,8 @@
 import js from "@eslint/js";
-import eslintReact from "@eslint-react/eslint-plugin";
 import eslintPluginAstro from "eslint-plugin-astro";
 import parser from "@typescript-eslint/parser";
 import tseslint from "@typescript-eslint/eslint-plugin";
 import { importX } from "eslint-plugin-import-x";
-
-const eslintReactConfig = eslintReact.configs["recommended-typescript"];
 
 export default [
   {
@@ -19,7 +16,7 @@ export default [
   },
   ...eslintPluginAstro.configs.recommended,
   {
-    files: ["**/*.ts", "**/*.tsx"],
+    files: ["**/*.ts"],
     languageOptions: {
       parser: parser,
       parserOptions: {
@@ -35,36 +32,7 @@ export default [
     },
   },
   {
-    files: ["**/*.jsx", "**/*.tsx"],
-    ...eslintReactConfig,
-    languageOptions: {
-      ...eslintReactConfig.languageOptions,
-      parser: parser,
-      parserOptions: {
-        ...eslintReactConfig.languageOptions?.parserOptions,
-        project: "./tsconfig.json",
-      },
-      ecmaVersion: "latest",
-      sourceType: "module",
-      globals: {
-        window: "readonly",
-        document: "readonly",
-      },
-    },
-    plugins: {
-      ...eslintReactConfig.plugins,
-      "@typescript-eslint": tseslint,
-    },
-    rules: {
-      ...eslintReactConfig.rules,
-      "@eslint-react/set-state-in-effect": "off",
-    },
-    settings: {
-      ...eslintReactConfig.settings,
-    },
-  },
-  {
-    files: ["**/*.js", "**/*.ts", "**/*.jsx", "**/*.tsx"],
+    files: ["**/*.js", "**/*.ts"],
     languageOptions: {
       globals: {
         window: "readonly",

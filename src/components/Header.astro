@@ -12,10 +12,10 @@ import {
 import { urlFor } from "../utils/urlFor";
 
 import HeaderLink from "./partial/HeaderLink.astro";
-import RssBtn from "./partial/RssBtn";
-import SearchBtn from "./partial/SearchBtn";
+import RssBtn from "./partial/RssBtn.astro";
+import SearchBtn from "./partial/SearchBtn.astro";
 import ThemeBtn from "./partial/ThemeBtn.astro";
-import SearchBox from "./partial/SearchBox";
+import SearchBox from "./partial/SearchBox.astro";
 
 type Props = {
   title?: string;
@@ -44,8 +44,8 @@ const { title = SITE.title, cover } = Astro.props;
     </span>
   </nav>
   <nav id="sub-nav" aria-label="Secondary navigation">
-    <RssBtn client:load href={urlFor("rss.xml")} className="nav-icon" />
-    <SearchBtn client:load className="nav-icon" />
+    <RssBtn href={urlFor("rss.xml")} className="nav-icon" />
+    <SearchBtn className="nav-icon" />
     <ThemeBtn className="nav-icon" />
   </nav>
   {
@@ -87,7 +87,6 @@ const { title = SITE.title, cover } = Astro.props;
   </div>
 </header>
 <SearchBox
-  client:idle
   searchIndexUrl={urlFor("search.json")}
   postUrlPrefix={urlFor("blog")}
   imageUrl={urlFor("images/reimu.png")}

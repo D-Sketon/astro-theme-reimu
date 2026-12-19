@@ -61,18 +61,6 @@
   }
 }
 
-/* fix astro bug https://github.com/withastro/astro/issues/9521 */
-svg:not(:root).svg-inline--fa, svg:not(:host).svg-inline--fa {
-  overflow: visible;
-  box-sizing: content-box;
-}
-.svg-inline--fa {
-  display: var(--fa-display, inline-block);
-  height: 1em;
-  overflow: visible;
-  vertical-align: -0.125em;
-}
-
 html,
 body,
 div,

@@ -1,0 +1,33 @@
+---
+import { Icon } from "astro-icon/components";
+
+type Props = {
+  href: string;
+  className?: string;
+};
+
+const { href, className } = Astro.props;
+---
+
+<a
+  href={href}
+  target="_blank"
+  aria-label="RSS"
+  rel="noreferrer"
+  class:list={["rss-link", className]}
+>
+  <Icon name="fa6-solid:rss" size={14} />
+</a>
+
+<style is:global>
+  .rss-link {
+    box-sizing: content-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    height: 14px;
+    padding: 20px 15px;
+    line-height: 0;
+  }
+</style>

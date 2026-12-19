@@ -1,0 +1,225 @@
+---
+import { Icon } from "astro-icon/components";
+
+import { __ } from "../../utils/i18n";
+import "../../styles/search.stylus";
+
+type Props = {
+  searchIndexUrl: string;
+  postUrlPrefix: string;
+  imageUrl: string;
+};
+
+const { searchIndexUrl, postUrlPrefix, imageUrl } = Astro.props;
+const searchLabel = __("search");
+---
+
+<div
+  class="site-search"
+  data-search-index-url={searchIndexUrl}
+  data-post-url-prefix={postUrlPrefix}
+>
+  <div class="reimu-popup popup">
+    <div class="reimu-search">
+      <div class="reimu-search-input" id="reimu-search-input">
+        <Icon
+          name="fa6-solid:magnifying-glass"
+          class="popup-search-icon"
+          size={20}
+        />
+        <input
+          type="text"
+          placeholder={searchLabel}
+          aria-label={searchLabel}
+        />
+        <Icon
+          name="fa6-solid:circle-xmark"
+          class="popup-btn-close"
+          size={20}
+        />
+      </div>
+    </div>
+    <div class="reimu-results">
+      <div id="reimu-stats"></div>
+      <div id="reimu-hits">
+        <ul></ul>
+      </div>
+    </div>
+    <img class="reimu-bg" src={imageUrl} alt="" />
+  </div>
+</div>
+
+<script>
+  import { onPageLoad } from "../../utils/pageLoad";
+
+  type SearchItem = {
+    id: string;
+    data: {
+      title: string;
+      description: string;
+      keywords?: string | string[];
+      pubDate?: string;
+    };
+  };
+
+  type SearchFuse = {
+    search: (query: string) => Array<{ item: SearchItem }>;
+  };
+
+  const options = {
+    keys: ["data.title", "data.description"],
+    includeMatches: true,
+    minMatchCharLength: 2,
+    threshold: 0.5,
+  };
+
+  let indexPromise: Promise<SearchItem[]> | null = null;
+  let fusePromise: Promise<SearchFuse> | null = null;
+
+  const loadSearch = (searchIndexUrl: string): Promise<SearchFuse> => {
+    if (!fusePromise) {
+      let request = indexPromise;
+      if (!request) {
+        request = fetch(searchIndexUrl)
+          .then((res) => {
+            if (!res.ok) {
+              throw new Error(`Search index request failed: ${res.status}`);
+            }
+            return res.json();
+          })
+          .then((data) =>
+            Array.isArray(data) ? (data as SearchItem[]) : []
+          );
+        indexPromise = request;
+      }
+
+      fusePromise = Promise.all([import("fuse.js"), request])
+        .then(([{ default: Fuse }, searchList]) => {
+          return new Fuse(searchList, options);
+        })
+        .catch((error) => {
+          fusePromise = null;
+          indexPromise = null;
+          throw error;
+        });
+    }
+
+    return fusePromise;
+  };
+
+  let cleanupSearch: (() => void) | undefined;
+
+  onPageLoad(
+    () => {
+      const root = document.querySelector<HTMLElement>(".site-search");
+      if (!root) return;
+
+      const searchIndexUrl = root.dataset.searchIndexUrl;
+      const postUrlPrefix = root.dataset.postUrlPrefix;
+      if (!searchIndexUrl || !postUrlPrefix) return;
+
+      const popup = root.querySelector<HTMLElement>(".popup");
+      const input = root.querySelector<HTMLInputElement>(
+        "#reimu-search-input input"
+      );
+      const stats = root.querySelector<HTMLElement>("#reimu-stats");
+      const hits = root.querySelector<HTMLElement>("#reimu-hits ul");
+      const closeButton = root.querySelector<HTMLElement>(".popup-btn-close");
+      if (!popup || !input || !stats || !hits || !closeButton) return;
+
+      let disposed = false;
+      let runId = 0;
+
+      const renderResults = (query: string, results: SearchItem[]) => {
+        stats.replaceChildren();
+        hits.replaceChildren();
+
+        if (query.length <= 1) return;
+
+        const summary = document.createElement("p");
+        summary.textContent = `Found ${results.length} ${
+          results.length === 1 ? "result" : "results"
+        } for '${query}'`;
+        stats.append(summary, document.createElement("hr"));
+
+        results.forEach((post) => {
+          const item = document.createElement("li");
+          item.className = "reimu-hit-item";
+
+          const link = document.createElement("a");
+          link.className = "reimu-hit-item-link";
+          link.href = `${postUrlPrefix}/${post.id}`;
+          link.textContent = post.data.title;
+
+          item.append(
+            link,
+            document.createTextNode(post.data.description ?? "")
+          );
+          hits.append(item);
+        });
+      };
+
+      const search = async (query: string) => {
+        const currentRun = ++runId;
+        if (query.length <= 1) {
+          renderResults(query, []);
+          return;
+        }
+
+        try {
+          const fuse = await loadSearch(searchIndexUrl);
+          if (disposed || currentRun !== runId) return;
+          const results = fuse
+            .search(query)
+            .map((result) => result.item)
+            .slice(0, 5);
+          renderResults(query, results);
+        } catch (error) {
+          if (disposed || currentRun !== runId) return;
+          console.error(error);
+          renderResults(query, []);
+        }
+      };
+
+      const handleInput = () => {
+        void search(input.value);
+      };
+
+      const handleOpen = () => {
+        void loadSearch(searchIndexUrl).catch(console.error);
+      };
+
+      const closeSearch = () => {
+        popup.classList.remove("show");
+        document.querySelector("#mask")?.classList.add("hide");
+        document.body.style.overflow = "";
+        document.documentElement.style.marginRight = "";
+        const headerNav = document.querySelector<HTMLElement>("#header-nav");
+        if (headerNav) headerNav.style.marginRight = "";
+      };
+
+      const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") closeSearch();
+      };
+
+      input.addEventListener("input", handleInput);
+      closeButton.addEventListener("click", closeSearch);
+      document.addEventListener("keydown", handleKeyDown);
+      document.addEventListener("reimu-search-open", handleOpen);
+
+      cleanupSearch = () => {
+        disposed = true;
+        input.removeEventListener("input", handleInput);
+        closeButton.removeEventListener("click", closeSearch);
+        document.removeEventListener("keydown", handleKeyDown);
+        document.removeEventListener("reimu-search-open", handleOpen);
+        document.body.style.overflow = "";
+        document.documentElement.style.marginRight = "";
+        cleanupSearch = undefined;
+      };
+    },
+    () => {
+      cleanupSearch?.();
+    }
+  );
+</script>

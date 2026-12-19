@@ -11,7 +11,7 @@ import VendorScript from "../components/partial/VendorScript.astro";
 import ThemeScript from "../components/partial/ThemeScript.astro";
 import Header from "../components/Header.astro";
 import AfterFooter from "../components/AfterFooter.astro";
-import ToTop from "../components/partial/ToTop";
+import ToTop from "../components/partial/ToTop.astro";
 import Loader from "../components/partial/Loader.astro";
 import Sidebar from "../components/Sidebar.astro";
 import MobileNav from "../components/MobileNav.astro";
@@ -95,7 +95,7 @@ const headerImage = cover || BANNER;
     </main>
     <slot name="footer" />
     <AfterFooter />
-    <ToTop client:load imageUrl={urlFor("images/taichi.png")} />
+    <ToTop imageUrl={urlFor("images/taichi.png")} />
     <MobileNav isPost={isPost} headings={headings} toc={toc} />
     <div id="mask" class="hide"></div>
     <SidebarScript />
