@@ -34,16 +34,6 @@ type Props = {
 };
 
 const { page } = Astro.props;
-// group by year
-const postsByYear: Map<number, CollectionEntry<"blog">[]> = new Map();
-page.data.forEach((post) => {
-  const year = post.data.pubDate.getFullYear();
-  if (postsByYear.has(year)) {
-    postsByYear.get(year)!.push(post);
-  } else {
-    postsByYear.set(year, [post]);
-  }
-});
 
 const posts = await getCollection("blog");
 const tags = new Set<string>();
@@ -74,7 +64,7 @@ posts.forEach((post) => {
     <div class="archives-outer-wrap" data-aos="fade-up">
       <TagList tags={[...tags]} />
       <CategoryList categories={[...categories]} />
-      <ArchiveList page={page} type="archives" />
+      <ArchiveList page={page} />
     </div>
     <Pagination
       prevUrl={page.url.prev}
