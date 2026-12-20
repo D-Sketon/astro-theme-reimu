@@ -1,5 +1,5 @@
 ---
-import { VALINE, WALINE, GITALK, GISCUS, UTTERANCES, TWIKOO, DISQUS } from "../../utils/config";
+import { COMMENT_ENABLED } from "../../utils/config";
 import "../../styles/comment.stylus";
 
 import ValineComment from "./comment/ValineComment.astro";
@@ -15,16 +15,15 @@ type Props = {
 };
 
 const { comment } = Astro.props;
-const showWaline = WALINE.enable && Boolean(WALINE.serverURL);
 ---
 
-{comment && VALINE.enable && <ValineComment />}
-{comment && showWaline && <WalineComment />}
-{comment && GITALK.enable && <GitalkComment />}
-{comment && GISCUS.enable && <GiscusComment />}
-{comment && TWIKOO.enable && <TwikooComment />}
-{comment && DISQUS.enable && <DisqusComment />}
-{comment && UTTERANCES.enable && <UtterancesComment />}
+{comment && COMMENT_ENABLED.valine && <ValineComment />}
+{comment && COMMENT_ENABLED.waline && <WalineComment />}
+{comment && COMMENT_ENABLED.gitalk && <GitalkComment />}
+{comment && COMMENT_ENABLED.giscus && <GiscusComment />}
+{comment && COMMENT_ENABLED.twikoo && <TwikooComment />}
+{comment && COMMENT_ENABLED.disqus && <DisqusComment />}
+{comment && COMMENT_ENABLED.utterances && <UtterancesComment />}
 <style lang="stylus" is:global>
   #comments {
     background: var(--color-wrap);

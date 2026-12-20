@@ -366,6 +366,16 @@ export const OUTDATE = typedConfig.outdate;
 export const SHARE = typedConfig.share;
 export const SPONSOR = typedConfig.sponsor;
 
+export const COMMENT_ENABLED = {
+  valine: VALINE.enable && Boolean(VALINE.appId) && Boolean(VALINE.appKey),
+  waline: WALINE.enable && Boolean(WALINE.serverURL),
+  gitalk: GITALK.enable,
+  giscus: GISCUS.enable,
+  twikoo: TWIKOO.enable && Boolean(TWIKOO.envId),
+  disqus: DISQUS.enable && Boolean(DISQUS.shortname),
+  utterances: UTTERANCES.enable,
+};
+
 let _BASE_URL = import.meta.env.BASE_URL;
 // normalize BASE_URL, make sure it starts with '/' and does not end with '/'
 if (_BASE_URL.endsWith("/")) {

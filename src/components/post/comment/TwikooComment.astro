@@ -18,6 +18,9 @@ import { TWIKOO } from "../../../utils/config";
         lang: document.documentElement.lang || "en",
       });
 
+      const countElement = document.querySelector(".twikoo-comment-count");
+      if (!countElement) return;
+
       window.twikoo
         .getCommentCount({
           envId: TWIKOO.envId,
@@ -30,8 +33,7 @@ import { TWIKOO } from "../../../utils/config";
           includeReply: false,
         })
         .then((res) => {
-          document.querySelector(".twikoo-comment-count").innerText =
-            res[0]?.count || "0";
+          countElement.innerText = res[0]?.count || "0";
         })
         .catch((err) => {
           console.error("Failed to fetch Twikoo comment count:", err);

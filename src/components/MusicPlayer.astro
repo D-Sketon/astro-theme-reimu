@@ -222,8 +222,9 @@ const playerConfig: PlayerConfig = {
 
             const fixed = isMobile ? true : (options.fixed ?? false);
             const aplayerOptions: APlayerOptions = {
+              ...options,
               container: currentContainer,
-              theme: "var(--color-link)",
+              theme: options.theme || "var(--color-link)",
               audio,
               fixed,
               autoplay: options.autoplay ?? false,

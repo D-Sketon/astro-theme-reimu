@@ -45,7 +45,7 @@ const { frontmatter, url } = Astro.props;
           {dayjs(frontmatter.pubDate).format("YYYY-MM-DD HH:mm:ss")}
         </p>
       )}
-      {updated && (
+      {updated && frontmatter.updatedDate && (
         <p>
           <strong><Icon name="fa6-solid:calendar" class="icon" aria-hidden="true" />{__("article_copyright.updated")}</strong>
           {dayjs(frontmatter.updatedDate).format("YYYY-MM-DD HH:mm:ss")}
