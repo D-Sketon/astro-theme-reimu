@@ -7,8 +7,6 @@ export async function GET() {
     data: {
       title: post.data.title,
       description: post.data.description,
-      keywords: post.data.keywords,
-      pubDate: post.data.pubDate,
     },
   }));
 

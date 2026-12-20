@@ -99,7 +99,7 @@ const {
     };
 
     function rollTagRoulette() {
-      if (running || !tagArray.length) return;
+      if (running) return;
       running = true;
       tagContainer.replaceChildren();
 
@@ -140,12 +140,10 @@ const {
 
     rollTagRoulette();
 
-    if (rollButton) {
-      rollButton.addEventListener("click", rollTagRoulette);
-      cleanups.push(() =>
-        rollButton.removeEventListener("click", rollTagRoulette)
-      );
-    }
+    rollButton?.addEventListener("click", rollTagRoulette);
+    cleanups.push(() =>
+      rollButton?.removeEventListener("click", rollTagRoulette)
+    );
     cleanups.push(clearTimers);
   };
 

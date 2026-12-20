@@ -217,6 +217,12 @@ body {
   color: #fff;
 }
 
+@keyframes rotate-all {
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 #mask {
   z-index: 1000;
   position: fixed;

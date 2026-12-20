@@ -46,7 +46,7 @@ const hasComment =
     (TWIKOO.enable && TWIKOO.envId) ||
     (DISQUS.enable && DISQUS.shortname && DISQUS.count));
 const showSponsor =
-  (SPONSOR?.enable && frontmatter.sponsor !== false) ||
+  (SPONSOR.enable && frontmatter.sponsor !== false) ||
   Boolean(frontmatter.sponsor);
 ---
 

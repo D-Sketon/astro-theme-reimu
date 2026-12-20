@@ -20,9 +20,7 @@
   box-shadow: var(--shadow-card-hover) !important;
 }
 
-.aplayer-after-sidebar .aplayer,
 .aplayer.aplayer-after-sidebar,
-.aplayer-after-widget .aplayer,
 .aplayer.aplayer-after-widget {
   margin: 40px 0 0 0 !important;
 }

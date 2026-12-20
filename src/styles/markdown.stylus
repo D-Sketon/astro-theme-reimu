@@ -56,10 +56,6 @@
     }
   }
 
-  img {
-    transition: 0.3s;
-  }
-
   img,
   video {
     max-width: 100%;

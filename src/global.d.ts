@@ -22,7 +22,6 @@ declare global {
       options: LoaderOptions,
       target?: HTMLElement
     ) => Promise<void>;
-    loadCSS: (src: string, options: LoaderOptions) => Promise<void>;
   }
 }
 

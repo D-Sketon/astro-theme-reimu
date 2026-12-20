@@ -106,11 +106,7 @@ const cursorStyle = REIMU_CURSOR.enable
     </Header>
 
     <main
-      class={SIDEBAR.position === "left"
-        ? "sidebar-left"
-        : SIDEBAR.position === "right"
-          ? "sidebar-right"
-          : ""}
+      class={SIDEBAR.position === "left" ? "sidebar-left" : "sidebar-right"}
     >
       {
         SIDEBAR.position === "left" && (

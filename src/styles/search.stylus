@@ -63,7 +63,7 @@
   margin: 4px 0;
 }
 
-.reimu-stats {
+#reimu-stats {
   p {
     overflow: hidden;
     white-space: nowrap;
@@ -93,9 +93,6 @@
     font-size: 16px;
     vertical-align: middle;
     font-family: inherit;
-  }
-  input[type=search]::-webkit-search-cancel-button {
-    -webkit-appearance: none;
   }
 }
 

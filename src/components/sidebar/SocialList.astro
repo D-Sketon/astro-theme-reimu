@@ -6,8 +6,7 @@ import { SOCIAL } from "../../utils/config";
 
 <div class="sidebar-social">
   {
-    SOCIAL &&
-      Object.keys(SOCIAL).map((social) => {
+    Object.keys(SOCIAL).map((social) => {
         let name = `fa6-brands:${social}`;
         if (social === "email") {
           name = "fa6-solid:envelope";
