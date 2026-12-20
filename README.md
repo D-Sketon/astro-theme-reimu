@@ -34,6 +34,7 @@
 - 📱 响应式布局
 - 🌙 暗黑模式支持
 - 🌍 多语言支持（i18n）
+- 📌 文章置顶
 
 ### 代码与数学
 
@@ -70,6 +71,7 @@
 - 🎨 AOS 滚动动画
 - 🎯 鼠标特效
 - 🖱️ 灵梦鼠标指针
+- 🎵 APlayer 音乐播放器
 
 ### 导航与结构
 
@@ -113,51 +115,6 @@ pnpm run build
 pnpm run preview
 ```
 
-### 项目结构
-
-```plain
-/
-├── public/              # 静态资源
-│   ├── images/
-│   │   ├── banner.webp
-│   │   ├── banner-800w.webp
-│   │   ├── banner-600w.webp
-│   │   ├── favicon.ico
-│   │   ├── reimu.png
-│   │   └── taichi.png
-│   └── robots.txt
-├── src/
-│   ├── components/      # Astro 组件
-│   ├── content/         # 内容集合
-│   │   └── blog/        # 博客文章
-│   ├── content.config.ts# 内容集合配置
-│   ├── languages/       # i18n 语言文件
-│   │   ├── en.ts
-│   │   ├── zh-cn.ts
-│   │   ├── zh-tw.ts
-│   │   └── ja.ts
-│   ├── layouts/         # 页面布局
-│   ├── pages/           # 页面路由
-│   │   ├── about.mdx    # 关于页面
-│   │   ├── archives/    # 归档页面
-│   │   ├── blog/        # 博客页面
-│   │   ├── categories/  # 分类页面
-│   │   ├── tags/        # 标签页面
-│   │   └── rss.xml.js   # RSS 订阅
-│   ├── plugins/         # Markdown 插件
-│   ├── styles/          # 样式文件
-│   ├── utils/           # 工具函数
-│   ├── config.ts        # 主题配置文件
-│   ├── covers.ts        # 封面图配置
-│   └── env.d.ts
-├── astro.config.mjs     # Astro 配置
-├── package.json
-└── tsconfig.json
-```
-
-任何静态资产（如图像）都可以放置在 `public/` 目录中。  
-所有博客文章都存储在目录 `src/content/blog` 中，关于页面存储在目录 `src/pages` 中。
-
 ## 配置
 
 编辑 `src/config.ts` 进行主题配置：
@@ -199,7 +156,6 @@ export default {
     "category", // 分类
     "tag", // 标签
     "tagcloud", // 标签云
-    "archive", // 归档
     "recent_posts", // 最近文章
   ],
 };
@@ -377,6 +333,11 @@ export default {
     reactionsEnabled: 1, // 启用反应
     emitMetadata: 0, // 发出元数据
     inputPosition: "bottom", // 输入框位置
+    lang: "zh-CN", // 语言
+    theme: {
+      light: "", // 留空使用内置 Reimu 浅色主题
+      dark: "", // 留空使用内置 Reimu 深色主题
+    },
   },
 };
 ```
@@ -487,6 +448,8 @@ export default {
       url: "https://friend.com", // 友链地址
       desc: "Description", // 友链描述
       avatar: "/avatar.webp", // 友链头像
+      badge: "Friend", // 可选，友链徽标
+      remark: "Met via GitHub", // 可选，友链备注
     },
   ],
 };
@@ -591,13 +554,13 @@ export default {
       enable: false,
       options: {
         audio: [
-          // {
-          //   name: "歌曲名",
-          //   artist: "歌手",
-          //   url: "/music/song.mp3",
-          //   cover: "/music/cover.jpg",
-          //   lrc: "",
-          // },
+          {
+            name: "歌曲名",
+            artist: "歌手",
+            url: "/music/song.mp3", // 本地文件放在 public/music/ 下
+            cover: "/music/cover.jpg",
+            lrc: "/music/song.lrc",
+          },
         ],
         fixed: false,
         autoplay: false,
@@ -624,7 +587,7 @@ export default {
 };
 ```
 
-`fixed: true` 时播放器固定展示，否则显示在侧边栏 `position` 指定的位置。其他 APlayer 参数请参考 [APlayer 文档](https://aplayer.js.org/#/home?id=options)。
+`fixed: true` 时播放器固定展示，否则显示在侧边栏 `position` 指定的位置。`lrcType` 等 APlayer 选项请参考 [APlayer 文档](https://aplayer.js.org/#/home?id=options)；本主题额外支持 `lrcType: 2` 时直接通过 `audio.lrc` 提供 HTML 歌词。
 
 启用 `meting.enable` 后，播放器会通过 Meting API 加载歌曲并覆盖 `aplayer.options.audio`；`options.auto` 可直接填写网易云、QQ 音乐或虾米音乐的页面链接。配置项参考 [MetingJS 文档](https://github.com/metowolf/MetingJS#option)。
 
@@ -677,7 +640,7 @@ categories:
 | ----------- | ---------------------- | -------------------- | ---- | ------- |
 | title       | 文章标题               | `string`             | 是   | -       |
 | description | 文章描述（用于 SEO）   | `string`             | 是   | -       |
-| keywords    | 文章关键词（用于 SEO） | `string[] \| string` | 否   | `[]`    |
+| keywords    | 文章关键词（用于 SEO） | `string[] \| string` | 否   | 站点 keywords |
 | pubDate     | 发布日期               | `Date`               | 是   | -       |
 | updatedDate | 更新日期               | `Date`               | 否   | -       |
 | cover       | 封面图 URL             | `string`             | 否   | -       |
@@ -690,7 +653,7 @@ categories:
 | sponsor     | 是否显示赞助信息       | `boolean`            | 否   | -       |
 | copyright   | 是否显示版权声明       | `boolean`            | 否   | -       |
 | share       | 是否显示分享按钮       | `boolean`            | 否   | -       |
-| outdated    | 文章是否过期           | `boolean`            | 否   | `false` |
+| outdated    | 文章是否过期           | `boolean`            | 否   | 跟随全局配置 |
 | sticky      | 是否置顶到首页         | `boolean`            | 否   | `false` |
 
 将 `sticky` 设为 `true` 可将文章置顶到首页；置顶只影响首页排序，归档、分类、标签等列表仍按时间排序。
@@ -809,17 +772,21 @@ const result = example();
 
 展示友情链接列表，每个链接包含头像、名称和描述。适合在关于页面或专门的友链页面展示合作伙伴网站。
 
-友情链接卡片使用全局配置中的友链列表：
+友情链接卡片使用全局配置中的友链列表，支持 `standard`、`compact`、`detailed` 三种展示样式，可在友链配置中添加 `badge` 徽标和 `remark` 备注：
 
 ```markdown
 <FriendCard />
+<FriendCard variant="compact" />
+<FriendCard variant="detailed" />
 ```
 
-**Props:** 无
+**Props:**
+
+- `variant` (`"standard" | "compact" | "detailed"`, 可选): 卡片展示样式，默认 `"standard"`
 
 ##### 热力图卡片
 
-基于访问量数据生成热力图可视化，展示内容活跃度。适合在个人主页或数据统计页面展示访问数据。
+根据文章发布日期与字数统计生成写作热力图，展示内容创作活跃度。点击日期可查看文章列表，适合在个人主页或数据统计页面展示写作记录。
 
 ```markdown
 <HeatMapCard levelStandard="1000,5000,10000" />
@@ -944,7 +911,7 @@ const result = example();
 ```javascript
 export default defineConfig({
   site: "https://yourusername.github.io", // 你的站点 URL
-  base: "/your-repo-name", // 子路径（如部署到 GitHub Pages）
+  base: "your-repo-name", // 子路径（如部署到 GitHub Pages）
   // ...
 });
 ```
@@ -993,7 +960,7 @@ pnpm run build
 - `zh-tw.ts` - 繁体中文
 - `ja.ts` - 日本語
 
-要添加新语言，创建对应的 `.ts` 文件并参考现有文件的结构。
+要添加新语言，请创建对应的 `.ts` 文件并参考现有文件的结构，同时在 `src/utils/i18n.ts` 中补齐语言导入、`Language` 类型和 `langMap`，再将 `site.language` 设置为对应语言代码。
 
 ## 贡献者
 
@@ -1003,12 +970,6 @@ pnpm run build
 
 [爱发电-afdian](https://afdian.com/a/dsketon)
 
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=D-Sketon/astro-theme-reimu&type=date&legend=top-left)](https://www.star-history.com/#D-Sketon/astro-theme-reimu&type=date&legend=top-left)
-
 ## 许可
 
 MIT
-
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FD-Sketon%2Fastro-theme-reimu.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2FD-Sketon%2Fastro-theme-reimu?ref=badge_large)

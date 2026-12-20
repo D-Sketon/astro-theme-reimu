@@ -29,6 +29,7 @@ import TabItem from '../../components/mdx/TabItem.astro';
 - 📱 响应式布局
 - 🌙 暗黑模式支持
 - 🌍 多语言支持（i18n）
+- 📌 文章置顶
 
 ### 代码与数学
 
@@ -75,7 +76,14 @@ import TabItem from '../../components/mdx/TabItem.astro';
 ### 设计与自定义
 
 - 🎨 图标支持（FontAwesome、Iconify）
-- 🔗 内置 mdx 组件
+- 🔗 内置 MDX 组件：
+  - 内部链接
+  - 外部链接
+  - 友情链接
+  - 热力图
+  - 标签轮盘
+  - 标签页
+  - 照片墙
 - ©️ 文章版权声明
 - 🌐 响应式头图（srcset）
 - 🎨 分享卡片功能
@@ -101,52 +109,6 @@ pnpm run build
 # 预览构建结果
 pnpm run preview
 ```
-
-### 项目结构
-
-```plain
-/
-├── public/              # 静态资源
-│   ├── images/
-│   │   ├── banner.webp
-│   │   ├── banner-800w.webp
-│   │   ├── banner-600w.webp
-│   │   ├── favicon.ico
-│   │   ├── reimu.png
-│   │   └── taichi.png
-│   └── robots.txt
-├── src/
-│   ├── components/      # Astro 组件
-│   ├── content/         # 内容集合
-│   │   ├── blog/        # 博客文章
-│   │   └── config.ts    # 内容集合配置
-│   ├── languages/       # i18n 语言文件
-│   │   ├── en.ts
-│   │   ├── zh-cn.ts
-│   │   ├── zh-tw.ts
-│   │   └── ja.ts
-│   ├── layouts/         # 页面布局
-│   ├── pages/           # 页面路由
-│   │   ├── about.mdx    # 关于页面
-│   │   ├── archives/    # 归档页面
-│   │   ├── blog/        # 博客页面
-│   │   ├── categories/  # 分类页面
-│   │   ├── tags/        # 标签页面
-│   │   └── rss.xml.js   # RSS 订阅
-│   ├── plugins/         # Markdown 插件
-│   ├── styles/          # 样式文件
-│   ├── utils/           # 工具函数
-│   ├── config.ts        # 主题配置文件
-│   ├── covers.ts        # 封面图配置
-│   └── env.d.ts
-├── astro.config.mjs     # Astro 配置
-├── package.json
-└── tsconfig.json
-```
-
-<AlertBlockquote type="tip">
-所有博客文章都存储在 `src/content/blog` 目录中，关于页面存储在 `src/pages` 目录中。任何静态资产（如图像）都可以放置在 `public/` 目录中。
-</AlertBlockquote>
 
 ## 主题配置
 
@@ -188,7 +150,6 @@ export default {
     "category", // 分类
     "tag", // 标签
     "tagcloud", // 标签云
-    "archive", // 归档
     "recent_posts", // 最近文章
   ],
 };
@@ -370,6 +331,11 @@ export default {
     reactionsEnabled: 1, // 启用反应
     emitMetadata: 0, // 发出元数据
     inputPosition: "bottom", // 输入框位置
+    lang: "zh-CN", // 语言
+    theme: {
+      light: "", // 留空使用内置 Reimu 浅色主题
+      dark: "", // 留空使用内置 Reimu 深色主题
+    },
   },
 };
 ```
@@ -481,6 +447,8 @@ export default {
       url: "https://friend.com", // 友链地址
       desc: "Description", // 友链描述
       avatar: "/avatar.webp", // 友链头像
+      badge: "Friend", // 可选，友链徽标
+      remark: "Met via GitHub", // 可选，友链备注
     },
   ],
 };
@@ -590,6 +558,7 @@ export default {
             artist: "歌手",
             url: "/music/song.mp3", // 本地文件放在 public/music/ 下
             cover: "/music/cover.jpg",
+            lrc: "/music/song.lrc",
           },
         ],
         fixed: false,
@@ -662,7 +631,7 @@ categories:
 | ----------- | ---------------------- | -------------------- | ---- | ------- |
 | title       | 文章标题               | `string`             | 是   | -       |
 | description | 文章描述（用于 SEO）   | `string`             | 是   | -       |
-| keywords    | 文章关键词（用于 SEO） | `string[] \| string` | 否   | `[]`    |
+| keywords    | 文章关键词（用于 SEO） | `string[] \| string` | 否   | 站点 keywords |
 | pubDate     | 发布日期               | `Date`               | 是   | -       |
 | updatedDate | 更新日期               | `Date`               | 否   | -       |
 | cover       | 封面图 URL             | `string`             | 否   | -       |
@@ -675,7 +644,7 @@ categories:
 | sponsor     | 是否显示赞助信息       | `boolean`            | 否   | -       |
 | copyright   | 是否显示版权声明       | `boolean`            | 否   | -       |
 | share       | 是否显示分享按钮       | `boolean`            | 否   | -       |
-| outdated    | 文章是否过期           | `boolean`            | 否   | `false` |
+| outdated    | 文章是否过期           | `boolean`            | 否   | 跟随全局配置 |
 | sticky      | 是否置顶到首页         | `boolean`            | 否   | `false` |
 
 将 `sticky` 设为 `true` 可将文章置顶到首页；置顶只影响首页排序，归档、分类、标签等列表仍按时间排序。
@@ -802,7 +771,7 @@ const result = example();
 
 ##### 热力图卡片
 
-基于访问量数据生成热力图可视化，展示内容活跃度。适合在个人主页或数据统计页面展示访问数据。
+根据文章发布日期与字数统计生成写作热力图，展示内容创作活跃度。点击日期可查看文章列表，适合在个人主页或数据统计页面展示写作记录。
 
 ```markdown
 <HeatMapCard levelStandard="1000,5000,10000" />
@@ -975,7 +944,7 @@ pnpm run build
 - `zh-tw.ts` - 繁体中文
 - `ja.ts` - 日本語
 
-要添加新语言，创建对应的 `.ts` 文件并参考现有文件的结构。
+要添加新语言，请创建对应的 `.ts` 文件并参考现有文件的结构，同时在 `src/utils/i18n.ts` 中补齐语言导入、`Language` 类型和 `langMap`，再将 `site.language` 设置为对应语言代码。
 
 ## 总结
 

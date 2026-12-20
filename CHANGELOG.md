@@ -1,3 +1,275 @@
+## 0.5.0
+
+**2026-12-20**
+
+### 修复
+
+- 修复站内跳转后图片墙、标签页、分享、侧边栏目录、热力图及鼠标特效等交互可能重复初始化或失效的问题
+- 修复 Mermaid 图表在切换主题时重复渲染和闪烁的问题
+- 修复站内跳转时加载动画重复显示的问题
+- 修复侧边栏目录在标题锚点缺失时高亮错位的问题
+- 修复分类、标签名称包含特殊字符时链接无法正确访问的问题
+- 修复 Waline 评论在未配置服务器地址时仍被加载的问题
+- 修复快速重复点击微信分享时可能重复生成分享图的问题
+- 修复文章未设置摘要时分享描述为空的问题
+- 修复配置对象未进行类型约束导致的 TypeScript 类型错误
+- 修复暗色模式下首页偶数文章卡片缺少卡片阴影的问题
+- 修复暗色模式下社交栏 X 图标不可见的问题
+- 修复搜索输入框与微信分享卡片未继承站点正文字体的问题
+- 修复顶部导航菜单点击图标无法跳转的问题
+
+### 特性
+
+- 主题切换支持在自动、浅色、深色模式间循环，并支持多标签页同步主题状态
+- 分类页和标签页补全分页导航，每页显示 10 篇文章
+- HeatMapCard 支持在同一页面渲染多个实例
+  ```mdx
+  <HeatMapCard />
+  <HeatMapCard levelStandard="1000,5000,10000" />
+  ```
+- 新增灵梦鼠标指针支持，可通过 `reimu_cursor` 配置项启用并自定义光标图片
+  ```typescript
+  export default {
+    reimu_cursor: {
+      enable: true,
+      cursor: {
+        default: "/images/cursor/reimu-cursor-default.png",
+        pointer: "/images/cursor/reimu-cursor-pointer.png",
+        text: "/images/cursor/reimu-cursor-text.png",
+      },
+    },
+  };
+  ```
+- Giscus 评论区支持 Reimu 自定义明暗主题，并支持通过 `giscus.theme` 自定义主题、`giscus.lang` 配置语言；主题 CSS 在构建期根据光标配置生成，主题 CSS 不满足 CORS 时自动回退 GitHub 内置主题
+  ```typescript
+  export default {
+    giscus: {
+      lang: "zh-CN",
+      theme: {
+        light: "", // 留空使用内置 Reimu 浅色主题
+        dark: "", // 留空使用内置 Reimu 深色主题
+      },
+    },
+  };
+  ```
+- FriendCard 支持 `standard`、`compact`、`detailed` 三种展示样式，并支持友链 `badge`、`remark` 字段
+  ```mdx
+  <FriendCard />
+  <FriendCard variant="compact" />
+  <FriendCard variant="detailed" />
+  ```
+  ```typescript
+  export default {
+    friend: [
+      {
+        name: "Example",
+        avatar: "/images/avatar.webp",
+        url: "https://example.com",
+        desc: "Example site",
+        badge: "Friend",
+        remark: "Met via GitHub",
+      },
+    ],
+  };
+  ```
+- 新增 Waline、Valine、Gitalk 评论正文公共 Markdown 样式
+- 社交链接补充 Bluesky、Mastodon、TikTok、微信、QQ 图标配色，Twitter 图标更新为 X
+- 支持通过文章 Front Matter 的 `sticky` 字段将文章置顶到首页，并在首页卡片显示置顶标记
+  ```yaml
+  ---
+  sticky: true
+  ---
+  ```
+  `sticky` 仅影响首页排序，归档、分类、标签等列表仍按发布时间排序。
+- 新增基于 APlayer 的音乐播放器支持，支持通过音频列表或 Meting API 加载歌曲，可配置侧边栏位置或固定展示以及移动端禁用，并在站内页面切换时保持播放不中断
+  ```typescript
+  export default {
+    player: {
+      disable_on_mobile: false,
+      position: "before_sidebar", // before_sidebar / after_sidebar / after_widget
+      aplayer: {
+        enable: true,
+        options: {
+          audio: [
+            {
+              name: "Song",
+              artist: "Artist",
+              url: "/music/song.mp3",
+              cover: "/music/cover.jpg",
+              lrc: "/music/song.lrc",
+            },
+          ],
+          fixed: false,
+          // lrcType: 0, // 可选，APlayer 默认 0，Meting 默认 3
+        },
+      },
+      meting: {
+        enable: false, // 需同时启用 aplayer.enable
+        meting_api: "", // 自定义 Meting API，留空使用默认 API
+        options: {
+          id: "",
+          server: "netease",
+          type: "playlist",
+          auto: "",
+        },
+      },
+    },
+  };
+  ```
+  `fixed: true` 时固定在页面中，否则按 `position` 显示在侧边栏；启用 `meting.enable` 后会通过 API 加载歌单并覆盖 `audio`。完整配置见 README 的音乐播放器章节。
+
+### 性能优化
+
+- 优化文章头图预加载策略，避免移动端提前下载大尺寸图片
+- 友情链接头像启用懒加载和异步解码
+- 图片墙改为 CSS 自适应布局，缩放时不再重建图片节点，减少闪烁和布局跳动
+- 合并文章数据查询与阅读统计，减少重复计算，提升构建效率
+- Mermaid 改为按需加载，无图文章页初始 JS 降至约 52KB
+
+### 重构
+
+- 升级至 Astro v7，Node.js 最低版本要求提升至 22.23.4
+- Markdown/MDX 处理器迁移至 Sätteri，KaTeX 与图片懒加载改用 Sätteri 插件，并新增表格横向滚动 wrapper 插件，Mermaid 改用 `astro-mermaid`
+- 移除 React 运行时与 FontAwesome React 依赖，搜索、主题切换、回到顶部等交互改用 Astro 原生组件与脚本实现；文章页初始 JS 减少约 25%
+- 清理配置与 i18n 类型定义、React 遗留样式和文档说明
+- 主题配置改用 `satisfies ThemeConfig` 进行类型校验
+- 同步 Hexo 最新样式细节：更新全局阴影与暗色变量、AOS 动画幅度、主内容宽度、`h4` 字号、代码块卡片阴影及搜索/分享/赞助/侧边栏/回到顶部/移动端样式与过渡
+
+---
+
+### Fixes
+
+- Fixed interactions such as gallery, tabs, share buttons, sidebar TOC, heatmaps, and mouse fireworks potentially being initialized repeatedly or breaking after client-side navigation
+- Fixed Mermaid diagrams re-rendering and flickering when switching themes
+- Fixed loading animation reappearing during client-side navigation
+- Fixed sidebar TOC highlighting when heading anchors are missing
+- Fixed category and tag URLs not working correctly when names contain special characters
+- Fixed Waline comments loading even when no server URL is configured
+- Fixed duplicate WeChat share images being generated on rapid repeated clicks
+- Fixed empty share descriptions when posts have no excerpt
+- Fixed TypeScript type errors caused by untyped theme configuration
+- Fixed missing card shadows on even home post cards in dark mode
+- Fixed invisible X icon in the social sidebar in dark mode
+- Fixed search input and WeChat share card not inheriting the site body font
+- Fixed clicking the header navigation icon not navigating
+
+### Features
+
+- Theme toggle now cycles through auto, light, and dark modes and syncs theme state across tabs
+- Added pagination controls to category and tag pages, showing 10 posts per page
+- Added support for multiple HeatMapCard instances on the same page
+  ```mdx
+  <HeatMapCard />
+  <HeatMapCard levelStandard="1000,5000,10000" />
+  ```
+- Added Reimu cursor support, configurable via `reimu_cursor` with custom cursor images
+  ```typescript
+  export default {
+    reimu_cursor: {
+      enable: true,
+      cursor: {
+        default: "/images/cursor/reimu-cursor-default.png",
+        pointer: "/images/cursor/reimu-cursor-pointer.png",
+        text: "/images/cursor/reimu-cursor-text.png",
+      },
+    },
+  };
+  ```
+- Added Reimu custom light/dark themes for Giscus, configurable via `giscus.theme` and `giscus.lang`, with theme CSS generated at build time from the cursor configuration and automatic fallback to GitHub built-in themes when CORS headers are unavailable
+  ```typescript
+  export default {
+    giscus: {
+      lang: "zh-CN",
+      theme: {
+        light: "", // Leave empty to use the built-in Reimu light theme
+        dark: "", // Leave empty to use the built-in Reimu dark theme
+      },
+    },
+  };
+  ```
+- Added `standard`, `compact`, and `detailed` styles for FriendCard, along with optional `badge` and `remark` fields
+  ```mdx
+  <FriendCard />
+  <FriendCard variant="compact" />
+  <FriendCard variant="detailed" />
+  ```
+  ```typescript
+  export default {
+    friend: [
+      {
+        name: "Example",
+        avatar: "/images/avatar.webp",
+        url: "https://example.com",
+        desc: "Example site",
+        badge: "Friend",
+        remark: "Met via GitHub",
+      },
+    ],
+  };
+  ```
+- Added shared Markdown body styles for Waline, Valine, and Gitalk comments
+- Added Bluesky, Mastodon, TikTok, WeChat, and QQ icon colors, and updated the Twitter icon to X
+- Added support for pinning posts to the home page via the `sticky` front matter field, with a sticky badge on home post cards
+  ```yaml
+  ---
+  sticky: true
+  ---
+  ```
+  `sticky` only affects home page ordering; archives, categories, tags, and other lists remain ordered by publication date.
+- Added APlayer-based music player support with audio lists or Meting API playlists, configurable sidebar position or fixed display, and mobile disabling, while keeping playback uninterrupted across client-side navigation
+  ```typescript
+  export default {
+    player: {
+      disable_on_mobile: false,
+      position: "before_sidebar", // before_sidebar / after_sidebar / after_widget
+      aplayer: {
+        enable: true,
+        options: {
+          audio: [
+            {
+              name: "Song",
+              artist: "Artist",
+              url: "/music/song.mp3",
+              cover: "/music/cover.jpg",
+              lrc: "/music/song.lrc",
+            },
+          ],
+          fixed: false,
+          // lrcType: 0, // Optional; defaults to 0 for APlayer and 3 for Meting
+        },
+      },
+      meting: {
+        enable: false, // Requires aplayer.enable
+        meting_api: "", // Custom Meting API; blank uses the default API
+        options: {
+          id: "",
+          server: "netease",
+          type: "playlist",
+          auto: "",
+        },
+      },
+    },
+  };
+  ```
+  With `fixed: true` the player is fixed on the page; otherwise it appears in the sidebar at the configured `position`. When `meting.enable` is enabled, playlists are loaded through the API and override `audio`. See the music player section in README.en.md for the full configuration.
+
+### Performance
+
+- Optimized post banner preloading to avoid downloading large desktop images on mobile
+- Enabled lazy loading and async decoding for friend card avatars
+- Reworked the gallery with responsive CSS layout so resizing no longer rebuilds image nodes, reducing flicker and layout shift
+- Consolidated post queries and reading statistics to reduce duplicate computation and speed up builds
+- Made Mermaid load on demand; initial JavaScript on pages without diagrams dropped to about 52KB
+
+### Refactor
+
+- Upgraded to Astro v7 and raised the minimum Node.js requirement to 22.23.4
+- Migrated the Markdown/MDX pipeline to Sätteri, using `satteri-katex` for math, a small Sätteri HAST plugin for lazy-loaded images, a Sätteri HAST plugin for table horizontal-scroll wrappers, and `astro-mermaid` for diagrams
+- Removed React runtime and FontAwesome React dependencies by migrating search, theme toggle, back-to-top, and other interactions to native Astro components and scripts; initial JavaScript on post pages decreased by about 25%
+- Cleaned up config and i18n typings, leftover React styles, and documentation references
+- Typed theme configuration with `satisfies ThemeConfig`
+- Synced the latest Hexo style details, including global shadows and dark variables, AOS animation amplitude, main content width, `h4` size, code block card shadows, and styles/transitions for search, share, sponsor, sidebar, back-to-top, and mobile details
+
 ## 0.4.2
 
 **2026-03-06**

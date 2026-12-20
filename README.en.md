@@ -34,6 +34,7 @@ This theme is an Astro port of [hexo-theme-reimu](https://github.com/D-Sketon/he
 - 📱 Responsive layout
 - 🌙 Dark mode support
 - 🌍 Multi-language support (i18n)
+- 📌 Pinning posts
 
 ### Code & Math
 
@@ -70,6 +71,7 @@ This theme is an Astro port of [hexo-theme-reimu](https://github.com/D-Sketon/he
 - 🎨 AOS scroll animation
 - 🎯 Mouse effects
 - 🖱️ Reimu cursor
+- 🎵 APlayer music player
 
 ### Navigation & Structure
 
@@ -113,51 +115,6 @@ pnpm run build
 pnpm run preview
 ```
 
-### Project Structure
-
-```plain
-/
-├── public/              # Static assets
-│   ├── images/
-│   │   ├── banner.webp
-│   │   ├── banner-800w.webp
-│   │   ├── banner-600w.webp
-│   │   ├── favicon.ico
-│   │   ├── reimu.png
-│   │   └── taichi.png
-│   └── robots.txt
-├── src/
-│   ├── components/      # Astro components
-│   ├── content/         # Content collections
-│   │   └── blog/        # Blog posts
-│   ├── content.config.ts# Content collection config
-│   ├── languages/       # i18n language files
-│   │   ├── en.ts
-│   │   ├── zh-cn.ts
-│   │   ├── zh-tw.ts
-│   │   └── ja.ts
-│   ├── layouts/         # Page layouts
-│   ├── pages/           # Page routes
-│   │   ├── about.mdx    # About page
-│   │   ├── archives/    # Archive pages
-│   │   ├── blog/        # Blog pages
-│   │   ├── categories/  # Category pages
-│   │   ├── tags/        # Tag pages
-│   │   └── rss.xml.js   # RSS feed
-│   ├── plugins/         # Markdown plugins
-│   ├── styles/          # Style files
-│   ├── utils/           # Utility functions
-│   ├── config.ts        # Theme config
-│   ├── covers.ts        # Cover images config
-│   └── env.d.ts
-├── astro.config.mjs     # Astro config
-├── package.json
-└── tsconfig.json
-```
-
-Any static assets (such as images) can be placed in the `public/` directory.  
-All blog posts are stored in the `src/content/blog` directory, and the about page is stored in the `src/pages` directory.
-
 ## Configuration
 
 Edit `src/config.ts` to configure the theme:
@@ -199,7 +156,6 @@ export default {
     "category", // Categories
     "tag", // Tags
     "tagcloud", // Tag cloud
-    "archive", // Archives
     "recent_posts", // Recent posts
   ],
 };
@@ -377,6 +333,11 @@ export default {
     reactionsEnabled: 1, // Enable reactions
     emitMetadata: 0, // Emit metadata
     inputPosition: "bottom", // Input position
+    lang: "zh-CN", // Language
+    theme: {
+      light: "", // Leave empty to use the built-in Reimu light theme
+      dark: "", // Leave empty to use the built-in Reimu dark theme
+    },
   },
 };
 ```
@@ -487,6 +448,8 @@ export default {
       url: "https://friend.com", // Friend URL
       desc: "Description", // Friend description
       avatar: "/avatar.webp", // Friend avatar
+      badge: "Friend", // Optional, friend badge
+      remark: "Met via GitHub", // Optional, friend remark
     },
   ],
 };
@@ -591,13 +554,13 @@ export default {
       enable: false,
       options: {
         audio: [
-          // {
-          //   name: "Song name",
-          //   artist: "Artist",
-          //   url: "/music/song.mp3",
-          //   cover: "/music/cover.jpg",
-          //   lrc: "",
-          // },
+          {
+            name: "Song name",
+            artist: "Artist",
+            url: "/music/song.mp3", // Place local files under public/music/
+            cover: "/music/cover.jpg",
+            lrc: "/music/song.lrc",
+          },
         ],
         fixed: false,
         autoplay: false,
@@ -624,7 +587,7 @@ export default {
 };
 ```
 
-With `fixed: true`, the player is displayed in fixed mode; otherwise it appears in the sidebar at the configured `position`. See the [APlayer documentation](https://aplayer.js.org/#/home?id=options) for more options.
+With `fixed: true`, the player is fixed in place; otherwise it appears in the sidebar at the configured `position`. See the [APlayer documentation](https://aplayer.js.org/#/home?id=options) for `lrcType` and other APlayer options; this theme additionally supports providing HTML lyrics directly through `audio.lrc` when `lrcType: 2`.
 
 When `meting.enable` is enabled, the player loads tracks through the Meting API and overrides `aplayer.options.audio`. `options.auto` can be set directly to a NetEase, QQ Music, or Xiami music page URL. See the [MetingJS documentation](https://github.com/metowolf/MetingJS#option) for the available options.
 
@@ -677,7 +640,7 @@ Your article content...
 | ----------- | ----------------------------- | -------------------- | -------- | ------- |
 | title       | Article title                 | `string`             | Yes      | -       |
 | description | Article description (for SEO) | `string`             | Yes      | -       |
-| keywords    | Article keywords (for SEO)    | `string[] \| string` | No       | `[]`    |
+| keywords    | Article keywords (for SEO)    | `string[] \| string` | No       | Site keywords |
 | pubDate     | Publish date                  | `Date`               | Yes      | -       |
 | updatedDate | Update date                   | `Date`               | No       | -       |
 | cover       | Cover image URL               | `string`             | No       | -       |
@@ -690,7 +653,7 @@ Your article content...
 | sponsor     | Show sponsorship info         | `boolean`            | No       | -       |
 | copyright   | Show copyright notice         | `boolean`            | No       | -       |
 | share       | Show share buttons            | `boolean`            | No       | -       |
-| outdated    | Article is outdated           | `boolean`            | No       | `false` |
+| outdated    | Article is outdated           | `boolean`            | No       | Follows global config |
 | sticky      | Pin article to the home page  | `boolean`            | No       | `false` |
 
 Set `sticky` to `true` to pin an article to the top of the home page. Pinning only affects home page ordering; archives, categories, tags, and other lists remain ordered by date.
@@ -809,17 +772,21 @@ Creates beautiful link cards for external websites, automatically recognized as 
 
 Displays a list of friend links, each containing avatar, name, and description. Suitable for showcasing partner websites on about pages or dedicated friend link pages.
 
-Friend link cards use the friend link list from global configuration:
+Friend link cards use the friend link list from global configuration and support `standard`, `compact`, and `detailed` display styles. Friend entries also support `badge` and `remark` fields:
 
 ```markdown
 <FriendCard />
+<FriendCard variant="compact" />
+<FriendCard variant="detailed" />
 ```
 
-**Props:** None
+**Props:**
+
+- `variant` (`"standard" | "compact" | "detailed"`, optional): Card display style, default `"standard"`
 
 ##### Heat Map Card
 
-Generates a heat map visualization based on visit data, showing content activity. Suitable for displaying visit data on personal homepages or statistical pages.
+Generates a writing heat map based on article publication dates and word counts to show content creation activity. Click a date to view the list of articles, making it suitable for displaying writing history on personal homepages or statistics pages.
 
 ```markdown
 <HeatMapCard levelStandard="1000,5000,10000" />
@@ -944,7 +911,7 @@ Edit `astro.config.mjs`:
 ```javascript
 export default defineConfig({
   site: "https://yourusername.github.io", // Your site URL
-  base: "/your-repo-name", // Subpath (for GitHub Pages deployment)
+  base: "your-repo-name", // Subpath (for GitHub Pages deployment)
   // ...
 });
 ```
@@ -993,18 +960,12 @@ Language files are located in the `src/languages/` directory. Supported language
 - `zh-tw.ts` - Traditional Chinese
 - `ja.ts` - Japanese
 
-To add a new language, create a corresponding `.yml` file and refer to the structure of existing files.
+To add a new language, create a corresponding `.ts` file and follow the structure of existing files, register its import, `Language` type, and `langMap` entry in `src/utils/i18n.ts`, then set `site.language` to the language code.
 
 ## Contributors
 
 [![](https://contributors-img.web.app/image?repo=D-Sketon/astro-theme-reimu)](https://github.com/D-Sketon/astro-theme-reimu/graphs/contributors)
 
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=D-Sketon/astro-theme-reimu&type=date&legend=top-left)](https://www.star-history.com/#D-Sketon/astro-theme-reimu&type=date&legend=top-left)
-
 ## License
 
 MIT
-
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2FD-Sketon%2Fastro-theme-reimu.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2FD-Sketon%2Fastro-theme-reimu?ref=badge_large)
