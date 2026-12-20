@@ -39,6 +39,7 @@ const { Content, headings } = await render(post);
   import PhotoSwipeLightbox from "photoswipe/lightbox";
   import "photoswipe/style.css";
 
+  import { createGalleryLink } from "../../utils/gallery";
   import { onPageLoad } from "../../utils/pageLoad";
 
   let lightbox: PhotoSwipeLightbox | undefined;
@@ -50,23 +51,12 @@ const { Content, headings } = await render(post);
         .forEach((element) => {
           const img = element as HTMLImageElement;
           if (
+            img.closest(".gallery-wall") ||
             img.parentElement?.tagName === "A" ||
             img.classList.contains("no-lightbox")
           )
             return;
-          const a = document.createElement("a");
-          a.href = img.src;
-          if (img.naturalWidth || img.naturalHeight) {
-            a.dataset.pswpWidth = img.naturalWidth + "";
-            a.dataset.pswpHeight = img.naturalHeight + "";
-          } else {
-            img.onload = () => {
-              a.dataset.pswpWidth = img.naturalWidth + "";
-              a.dataset.pswpHeight = img.naturalHeight + "";
-            };
-          }
-          a.target = "_blank";
-          a.classList.add("article-gallery-item");
+          const a = createGalleryLink(img);
           img.parentNode?.insertBefore(a, img);
           img.parentNode?.removeChild(img);
           a.appendChild(img);

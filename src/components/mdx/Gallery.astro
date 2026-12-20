@@ -43,6 +43,7 @@
 </style>
 
 <script>
+  import { createGalleryLink } from "../../utils/gallery";
   import { onPageLoad } from "../../utils/pageLoad";
 
   const initGallery = (wall: HTMLElement) => {
@@ -55,32 +56,14 @@
       const item = document.createElement("div");
       item.className = "photo-item";
 
-      const link = document.createElement("a");
-      link.className = "article-gallery-item";
-      link.href = img.src;
-      link.target = "_blank";
-      link.dataset.pswpWidth = String(
-        img.naturalWidth || Number(img.getAttribute("width")) || 800
-      );
-      link.dataset.pswpHeight = String(
-        img.naturalHeight || Number(img.getAttribute("height")) || 600
-      );
-
-      const updateSize = () => {
-        if (!img.naturalWidth || !img.naturalHeight) return;
-        link.dataset.pswpWidth = String(img.naturalWidth);
-        link.dataset.pswpHeight = String(img.naturalHeight);
-        item.style.setProperty(
-          "--gallery-ratio",
-          String(img.naturalWidth / img.naturalHeight)
-        );
-      };
-
-      if (img.complete && img.naturalWidth) {
-        updateSize();
-      } else {
-        img.addEventListener("load", updateSize, { once: true });
-      }
+      const link = createGalleryLink(img, {
+        onSize: (image) => {
+          item.style.setProperty(
+            "--gallery-ratio",
+            String(image.naturalWidth / image.naturalHeight)
+          );
+        },
+      });
 
       link.appendChild(img);
       item.appendChild(link);
