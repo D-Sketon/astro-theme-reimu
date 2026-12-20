@@ -58,7 +58,11 @@ const { title = SITE.title, cover } = Astro.props;
         rel="noopener nofollow noreferrer"
       >
         <Icon
-          name={`fa6-brands:${TRIANGLE_BADGE.type}`}
+          name={
+            TRIANGLE_BADGE.type === "twitter"
+              ? "fa6-brands:x-twitter"
+              : `fa6-brands:${TRIANGLE_BADGE.type}`
+          }
           class="triangle-badge-icon"
         />
       </a>

@@ -345,15 +345,19 @@ $$\sum^{\lfloor lgn \rfloor}_{h=0} \lceil \frac{n}{2^{h+1}} \rceil O(h) = O(n \s
 
 ### FriendCard 组件
 
-友链卡片组件显示友情链接列表，每个链接包含头像、名称和描述。
-
-
+友链卡片组件显示友情链接列表，每个链接包含头像、名称和描述，支持 `standard`、`compact`、`detailed` 三种展示样式，可在友链配置中添加 `badge` 徽标和 `remark` 备注。
 
 ```markdown
 <FriendCard />
+<FriendCard variant="compact" />
+<FriendCard variant="detailed" />
 ```
 
 <FriendCard />
+
+<FriendCard variant="compact" />
+
+<FriendCard variant="detailed" />
 
 ### HeatMapCard 组件
 

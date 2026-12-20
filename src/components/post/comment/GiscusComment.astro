@@ -1,96 +1,164 @@
 ---
 import { GISCUS } from "../../../utils/config";
+import { urlFor } from "../../../utils/urlFor";
+
+const giscusThemes = {
+  light: GISCUS.theme?.light || urlFor("css/giscus_reimu_light.css"),
+  dark: GISCUS.theme?.dark || urlFor("css/giscus_reimu_dark.css"),
+};
 ---
 
 <div id="comments" class="giscus-comment" data-aos="fade-up"></div>
 
-<script data-astro-rerun is:inline define:vars={{ GISCUS }}>
-  const container = document.querySelector(".giscus-comment");
+<script data-astro-rerun is:inline define:vars={{ GISCUS, giscusThemes }}>
+  (async () => {
+    const container = document.querySelector(".giscus-comment");
+    if (!container) return;
 
-  const themeSetHandler = (e) => {
-    let theme = e.detail.theme;
-    if (e.detail.theme === "auto") {
-      theme = window.matchMedia("(prefers-color-scheme: dark)").matches
+    const normalizeThemeUrl = (url) => {
+      if (!url) return "";
+      return url.startsWith("/")
+        ? new URL(url, window.location.origin).href
+        : url;
+    };
+
+    const customTheme = {
+      light: normalizeThemeUrl(giscusThemes.light),
+      dark: normalizeThemeUrl(giscusThemes.dark),
+    };
+    const defaultTheme = { dark: "dark", light: "light" };
+
+    const hasGiscusCorsHeader = async (url) => {
+      if (!url) return false;
+      if (!url.startsWith("http")) return true;
+      try {
+        let response = await fetch(url, { method: "HEAD", cache: "no-store" });
+        if (response.status === 405) {
+          response = await fetch(url, { method: "GET", cache: "no-store" });
+        }
+        const allowOrigin =
+          response.headers.get("access-control-allow-origin") || "";
+        return (
+          allowOrigin === "*" ||
+          allowOrigin
+            .split(",")
+            .map((value) => value.trim())
+            .includes("https://giscus.app")
+        );
+      } catch {
+        return false;
+      }
+    };
+
+    const [darkCorsOk, lightCorsOk] = await Promise.all([
+      hasGiscusCorsHeader(customTheme.dark),
+      hasGiscusCorsHeader(customTheme.light),
+    ]);
+    const activeTheme =
+      darkCorsOk && lightCorsOk ? customTheme : defaultTheme;
+
+    const resolveMode = (theme) => {
+      if (theme === "auto") {
+        return window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "light";
+      }
+      return theme === "dark" ? "dark" : "light";
+    };
+
+    const themeSetHandler = (e) => {
+      const mode = resolveMode(e.detail.theme);
+      const iframe = document.querySelector("iframe.giscus-frame");
+      if (!iframe || !iframe.contentWindow) {
+        document.body.removeEventListener("theme-set", themeSetHandler);
+        return;
+      }
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: activeTheme[mode] } } },
+        "https://giscus.app"
+      );
+    };
+    document.body.addEventListener("theme-set", themeSetHandler);
+
+    const docLang = document.documentElement.lang || "en";
+    const langBase = docLang.split("-")[0];
+    const supportedLangs = [
+      "ar",
+      "be",
+      "bg",
+      "ca",
+      "cs",
+      "da",
+      "de",
+      "en",
+      "eo",
+      "es",
+      "eu",
+      "fa",
+      "fr",
+      "gr",
+      "hbs",
+      "he",
+      "hu",
+      "id",
+      "it",
+      "ja",
+      "kh",
+      "ko",
+      "nl",
+      "pl",
+      "pt",
+      "ro",
+      "ru",
+      "th",
+      "tr",
+      "uk",
+      "uz",
+      "vi",
+      "zh-CN",
+      "zh-HK",
+      "zh-TW",
+    ];
+    const giscusLang =
+      GISCUS.lang ||
+      (supportedLangs.includes(docLang)
+        ? docLang
+        : supportedLangs.includes(langBase)
+          ? langBase
+          : "en");
+
+    const existingScript = container.querySelector(
+      'script[src*="giscus.app/client.js"]'
+    );
+    if (existingScript) existingScript.remove();
+    const existingFrame = document.querySelector("iframe.giscus-frame");
+    if (existingFrame) existingFrame.remove();
+
+    const domMode =
+      document.documentElement.getAttribute("data-theme") === "dark"
         ? "dark"
         : "light";
-    }
-    const iframe = document.querySelector("iframe.giscus-frame");
-    if (!iframe || !iframe.contentWindow) {
-      document.body.removeEventListener("theme-set", themeSetHandler);
-      return;
-    }
-    iframe.contentWindow.postMessage(
-      { giscus: { setConfig: { theme } } },
-      "https://giscus.app"
+
+    window.loadScript(
+      "https://giscus.app/client.js",
+      {
+        id: "giscus-script",
+        "data-repo": GISCUS.repo,
+        "data-repo-id": GISCUS.repoId,
+        "data-category": GISCUS.category,
+        "data-category-id": GISCUS.categoryId,
+        "data-mapping": GISCUS.mapping,
+        "data-strict": GISCUS.strict,
+        "data-reactions-enabled": GISCUS.reactionsEnabled,
+        "data-emit-metadata": GISCUS.emitMetadata,
+        "data-input-position": GISCUS.inputPosition,
+        "data-theme": activeTheme[domMode],
+        "data-lang": giscusLang,
+        crossorigin: "anonymous",
+      },
+      container
     );
-  };
-  document.body.addEventListener("theme-set", themeSetHandler);
-
-  const domMode = document.documentElement.getAttribute("data-theme");
-  const docLang = document.documentElement.lang || "en";
-  const langBase = docLang.split("-")[0];
-  const supportedLangs = [
-    "ar",
-    "be",
-    "bg",
-    "ca",
-    "cs",
-    "da",
-    "de",
-    "en",
-    "eo",
-    "es",
-    "eu",
-    "fa",
-    "fr",
-    "gr",
-    "hbs",
-    "he",
-    "hu",
-    "id",
-    "it",
-    "ja",
-    "kh",
-    "ko",
-    "nl",
-    "pl",
-    "pt",
-    "ro",
-    "ru",
-    "th",
-    "tr",
-    "uk",
-    "uz",
-    "vi",
-    "zh-CN",
-    "zh-HK",
-    "zh-TW",
-  ];
-  const giscusLang = supportedLangs.includes(docLang)
-    ? docLang
-    : supportedLangs.includes(langBase)
-      ? langBase
-      : "en";
-
-  window.loadScript(
-    "https://giscus.app/client.js",
-    {
-      id: "giscus-script",
-      "data-repo": GISCUS.repo,
-      "data-repo-id": GISCUS.repoId,
-      "data-category": GISCUS.category,
-      "data-category-id": GISCUS.categoryId,
-      "data-mapping": GISCUS.mapping,
-      "data-strict": GISCUS.strict,
-      "data-reactions-enabled": GISCUS.reactionsEnabled,
-      "data-emit-metadata": GISCUS.emitMetadata,
-      "data-input-position": GISCUS.inputPosition,
-      "data-theme": domMode === "dark" ? "dark" : "light",
-      "data-lang": giscusLang,
-      crossorigin: "anonymous",
-    },
-    container
-  );
+  })();
 </script>
 
 <style lang="stylus" is:global>

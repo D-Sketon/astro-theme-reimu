@@ -50,7 +50,7 @@ const { isPost = false, headings = [], toc = true } = Astro.props;
 
   :global(#mobile-nav .sidebar-wrap) {
     background: var(--color-mobile-nav-background);
-    max-height: calc(100vh);
+    max-height: calc(100vh - 100px);
   }
 
   :global([data-theme='dark'] #mobile-nav .sidebar-wrap) {

@@ -49,11 +49,17 @@ export interface SocialConfig {
   bilibili?: string;
   weibo?: string;
   zhihu?: string;
-  douban?: string;
   reddit?: string;
   tumblr?: string;
   medium?: string;
   deviantart?: string;
+  bluesky?: string;
+  mastodon?: string;
+  tiktok?: string;
+  weixin?: string;
+  qq?: string;
+  keybase?: string;
+  stackoverflow?: string;
   telegram?: string;
   discord?: string;
   steam?: string;
@@ -107,6 +113,11 @@ export interface GiscusConfig {
   reactionsEnabled: number | string;
   emitMetadata: number | string;
   inputPosition: string;
+  lang?: string;
+  theme?: {
+    light?: string;
+    dark?: string;
+  };
 }
 
 export interface UtterancesConfig {
@@ -133,6 +144,8 @@ export interface FriendConfig {
   avatar: string;
   url: string;
   desc: string;
+  badge?: string;
+  remark?: string;
 }
 
 export interface CopyrightConfig {

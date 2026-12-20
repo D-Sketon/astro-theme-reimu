@@ -735,13 +735,17 @@ const result = example();
 
 展示友情链接列表，每个链接包含头像、名称和描述。适合在关于页面或专门的友链页面展示合作伙伴网站。
 
-友情链接卡片使用全局配置中的友链列表：
+友情链接卡片使用全局配置中的友链列表，支持 `standard`、`compact`、`detailed` 三种展示样式，可在友链配置中添加 `badge` 徽标和 `remark` 备注：
 
 ```markdown
 <FriendCard />
+<FriendCard variant="compact" />
+<FriendCard variant="detailed" />
 ```
 
-**Props:** 无
+**Props:**
+
+- `variant` (`"standard" | "compact" | "detailed"`, 可选): 卡片展示样式，默认 `"standard"`
 
 ##### 热力图卡片
 

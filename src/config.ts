@@ -63,6 +63,7 @@ const config = {
     github: "https://github.com/yourname",
     google: "https://plus.google.com/yourname",
     twitter: "https://twitter.com/yourname",
+    // bluesky: https://bsky.app/profile/yourname
     facebook: "https://www.facebook.com/yourname",
     // instagram: https://www.instagram.com/yourname
     // linkedin: https://www.linkedin.com/in/yourname
@@ -79,10 +80,15 @@ const config = {
     // tumblr: https://yourname.tumblr.com
     // medium: https://medium.com/@yourname
     // deviantart: https://yourname.deviantart.com
+    // stackoverflow: https://stackoverflow.com/users/yourname
     // keybase: https://keybase.io/yourname
     // telegram: https://t.me/yourname
     // discord: https://discordapp.com/users/yourname
     // steam: https://steamcommunity.com/id/yourname
+    // mastodon: https://yourserver.tld/@yourname
+    // weixin:
+    // qq:
+    // tiktok:
   },
 
   // https://valine.js.org
@@ -144,6 +150,11 @@ const config = {
     reactionsEnabled: 1,
     emitMetadata: 0,
     inputPosition: "bottom",
+    theme: {
+      // leave empty to use the built-in Reimu theme, or specify a Giscus theme name / custom CSS URL
+      light: "",
+      dark: "",
+    },
   },
 
   // https://utteranc.es
@@ -174,6 +185,8 @@ const config = {
       url: "https://d-sketon.github.io/",
       desc: "Main Site with hexo-theme-reimu",
       avatar: "https://d-sketon.github.io/avatar/avatar.webp",
+      // badge: "Friend", // optional, colored badge on the card
+      // remark: "Met via GitHub", // optional, extra note line below desc
     },
   ],
 

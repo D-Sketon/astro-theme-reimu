@@ -157,9 +157,14 @@
 
     figure {
       border-radius: 12px !important;
-      box-shadow: var(--shadow-meta) !important;
+      box-shadow: var(--shadow-card) !important;
       border: none !important;
-      overflow hidden;
+      overflow: hidden;
+      transition: 0.3s;
+
+      &:hover {
+        box-shadow: var(--shadow-card-hover) !important;
+      }
     }
     
     pre {

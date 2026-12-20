@@ -64,7 +64,10 @@ const postsWithStats = page.data.map((post) => ({
       postsWithStats.map(({ post, stats }, index) => (
         <div class="post-wrapper">
           <div
-            class:list={["post-wrap", { right: index % 2 === 1 }]}
+            class:list={[
+              "post-wrap",
+              { left: index % 2 === 0, right: index % 2 === 1 },
+            ]}
             data-aos="fade-up"
           >
             <a
@@ -203,6 +206,8 @@ const postsWithStats = page.data.map((post) => ({
   .post-meta {
     display: flex;
     justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 2px;
     margin: 4px 0;
 
     span {
@@ -225,6 +230,7 @@ const postsWithStats = page.data.map((post) => ({
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
+    line-clamp: 3;
     overflow: hidden;
     line-height: 32px;
     font-size: 15px;

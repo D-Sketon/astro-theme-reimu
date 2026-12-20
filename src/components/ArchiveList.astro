@@ -66,6 +66,10 @@ posts.forEach((post) => {
   .archives-wrap {
     padding: 20px 36px;
 
+    &:hover .archive-year-wrap:after {
+      width: 3em;
+    }
+
     @media screen and (max-width: 767px) {
       padding: 20px 16px;
     }
@@ -81,7 +85,7 @@ posts.forEach((post) => {
       border-bottom: 1px solid var(--color-h2-border);
       position: absolute;
       bottom: -15px;
-      transition: 1s;
+      transition: 0.6s;
     }
 
     &:after {
@@ -93,12 +97,8 @@ posts.forEach((post) => {
       height: 7px;
       bottom: -18px;
       left: 0;
-      border-radius: 10px;
+      border-radius: 8px;
       box-shadow: var(--shadow-red-6-shadow);
-    }
-
-    &:hover:after {
-      width: 3em;
     }
   }
 

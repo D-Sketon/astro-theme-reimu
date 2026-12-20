@@ -11,6 +11,10 @@ import { SOCIAL } from "../../utils/config";
         let name = `fa6-brands:${social}`;
         if (social === "email") {
           name = "fa6-solid:envelope";
+        } else if (social === "twitter") {
+          name = "fa6-brands:x-twitter";
+        } else if (social === "stackoverflow") {
+          name = "fa6-brands:stack-overflow";
         }
 
         return (
@@ -65,7 +69,7 @@ import { SOCIAL } from "../../utils/config";
     }
 
     .twitter svg {
-      color: #1DA1F2;
+      color: #191717;
     }
 
     .instagram svg {
@@ -128,6 +132,27 @@ import { SOCIAL } from "../../utils/config";
       color: #05cc47;
     }
 
+    .bluesky svg {
+      color: #1185fe;
+    }
+
+    .mastodon svg {
+      color: #6364ff;
+    }
+
+    .tiktok svg {
+      color: #000000;
+      filter: drop-shadow(-1px -1px 0 #69c9d0) drop-shadow(1px 1px 0 #fe2c55);
+    }
+
+    .weixin svg {
+      color: #09b83e;
+    }
+
+    .qq svg {
+      color: #12b7f5;
+    }
+
     .stackoverflow svg {
       color: #f48024;
     }
@@ -147,5 +172,13 @@ import { SOCIAL } from "../../utils/config";
     .steam svg {
       color: #171a21;
     }
+  }
+
+  :global([data-theme='dark']) .sidebar-social .github svg {
+    color: #bc88ff;
+  }
+
+  :global([data-theme='dark']) .sidebar-social .twitter svg {
+    color: #e7e9ea;
   }
 </style>

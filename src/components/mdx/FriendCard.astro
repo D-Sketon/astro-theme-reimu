@@ -1,18 +1,27 @@
 ---
 import { FRIEND } from "../../utils/config";
+
+type FriendVariant = "standard" | "compact" | "detailed";
+
+interface Props {
+  variant?: FriendVariant;
+}
+
+const { variant = "standard" } = Astro.props;
+const variantClass = variant === "standard" ? undefined : variant;
 ---
 
-<div class="friend-wrap" data-aos="zoom-in">
+<div class:list={["friend-wrap", variantClass]} data-aos="zoom-in">
   {
-    FRIEND.map(({ name, desc, url, avatar }) => {
+    FRIEND.map(({ name, desc, url, avatar, badge, remark }) => {
       return (
-        <div class="friend-item-wrap">
+        <div class:list={["friend-item-wrap", variantClass]}>
           <a
             href={url}
             target="_blank"
             rel="noopener nofollow noreferrer"
           />
-          <div class="friend-icon-wrap">
+          <div class:list={["friend-icon-wrap", variantClass]}>
             <img
               src={avatar}
               alt={name}
@@ -21,9 +30,30 @@ import { FRIEND } from "../../utils/config";
               decoding="async"
             />
           </div>
-          <div class="friend-info-wrap">
-            <div class="friend-name">{name}</div>
-            <div class="friend-desc">{desc}</div>
+          <div class:list={["friend-info-wrap", variantClass]}>
+            {variant === "compact" ? (
+              <>
+                <div class="friend-name compact">{name}</div>
+                <div class="friend-desc compact">{desc}</div>
+              </>
+            ) : (
+              <>
+                <div class="friend-name-row">
+                  <div class:list={["friend-name", variantClass]}>{name}</div>
+                  {badge && (
+                    <span class:list={["friend-badge", variantClass]}>
+                      {badge}
+                    </span>
+                  )}
+                </div>
+                <div class:list={["friend-desc", variantClass]}>{desc}</div>
+                {remark && (
+                  <div class:list={["friend-remark", variantClass]}>
+                    {remark}
+                  </div>
+                )}
+              </>
+            )}
           </div>
         </div>
       );
@@ -53,6 +83,7 @@ import { FRIEND } from "../../utils/config";
     display: flex;
     transition: 0.3s;
     box-sizing: border-box;
+    overflow: hidden;
 
     &:hover {
       transform: scale(1.015);
@@ -69,6 +100,31 @@ import { FRIEND } from "../../utils/config";
       height: 100%;
       top: 0;
       left: 0;
+    }
+  }
+
+  .friend-badge {
+    flex-shrink: 0;
+    font-size: 12px;
+    padding: 2px 6px;
+    border-radius: 8px;
+    background: var(--red-1);
+    color: #fff;
+    pointer-events: none;
+    transition: 0.3s;
+  }
+
+  .friend-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow: hidden;
+    min-width: 0;
+    justify-content: space-between;
+
+    .friend-name {
+      flex-shrink: 1;
+      min-width: 0;
     }
   }
 
@@ -90,10 +146,11 @@ import { FRIEND } from "../../utils/config";
 
   .friend-info-wrap {
     display: flex;
-    justify-content: center;
     flex-direction: column;
     overflow: hidden;
+    flex: 1;
     gap: 4px;
+
     div {
       overflow: hidden;
       text-overflow: ellipsis;
@@ -109,12 +166,135 @@ import { FRIEND } from "../../utils/config";
   }
 
   .friend-desc {
-    color: var(--grey-9);
+    color: var(--grey-7);
     font-size: 14px;
     -webkit-line-clamp: 2;
     line-clamp: 2;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     margin: 4px 0;
+  }
+
+  .friend-remark {
+    color: var(--grey-9);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 2px 0 0;
+  }
+
+  .friend-wrap.compact {
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  .friend-item-wrap.compact {
+    width: calc(50% - 10px);
+    padding: 5px 8px;
+    gap: 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    overflow: hidden;
+
+    @media screen and (max-width: 767px) {
+      width: 100%;
+    }
+  }
+
+  .friend-icon-wrap.compact {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    flex-shrink: 0;
+
+    img {
+      border-radius: 8px;
+    }
+  }
+
+  .friend-info-wrap.compact {
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 6px;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .friend-name.compact {
+    font-size: 15px;
+    white-space: nowrap;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .friend-desc.compact {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    margin: 0;
+  }
+
+  .friend-wrap.detailed {
+    gap: 20px;
+    padding: 16px 0;
+  }
+
+  .friend-item-wrap.detailed {
+    width: 100%;
+    padding: 14px;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .friend-icon-wrap.detailed {
+    width: 85px;
+    height: 85px;
+    padding: 0;
+    flex-shrink: 0;
+
+    img {
+      border-radius: 8px;
+    }
+  }
+
+  .friend-info-wrap.detailed {
+    gap: 4px;
+  }
+
+  .friend-name.detailed {
+    font-size: 20px;
+    padding: 2px 0;
+  }
+
+  .friend-name-row .friend-name.detailed {
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .friend-desc.detailed {
+    font-size: 14px;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    display: block;
+    line-height: 1.6;
+  }
+
+  .friend-remark.detailed {
+    font-size: 13px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    margin: 4px 0 0;
+    color: var(--grey-7);
+  }
+
+  .friend-badge.detailed {
+    font-size: 12px;
+    padding: 3px 8px;
   }
 </style>

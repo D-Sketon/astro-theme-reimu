@@ -51,7 +51,14 @@ const getShareUrl = (platform: keyof typeof shareMap) => {
         rel={platform !== "weixin" ? "noopener noreferrer" : undefined}
       >
         <div class={`share-icon share-icon-${platform}`}>
-          <Icon name={`fa6-brands:${platform}`} style="pointer-events: none;" />
+          <Icon
+            name={
+              platform === "twitter"
+                ? "fa6-brands:x-twitter"
+                : `fa6-brands:${platform}`
+            }
+            style="pointer-events: none;"
+          />
           {platform === "weixin" && (
             <div id="share-weixin">
               <div class="share-weixin-dom">
@@ -127,6 +134,7 @@ const getShareUrl = (platform: keyof typeof shareMap) => {
     transform: scale(0.8);
     pointer-events: none;
     transition: opacity 0.3s ease, transform 0.3s ease;
+    font-family: var(--font-family-body, 'LXGW WenKai Screen', -apple-system, PingFang SC, Microsoft YaHei, sans-serif);
 
     img {
       filter: none !important;
