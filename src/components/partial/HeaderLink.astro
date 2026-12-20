@@ -7,10 +7,10 @@ type Props = HTMLAttributes<"a">;
 const { href, ...props } = Astro.props;
 ---
 
-<span class="main-nav-link-wrap">
+<a class="main-nav-link-wrap" href={href} {...props}>
   <Icon name="fa6-solid:yin-yang" class="main-nav-icon" size={24} />
-  <a class="main-nav-link" href={href} {...props}><slot /></a>
-</span>
+  <span class="main-nav-link"><slot /></span>
+</a>
 
 <style lang="stylus">
   .main-nav-link-wrap {

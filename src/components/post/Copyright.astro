@@ -23,45 +23,45 @@ const { frontmatter, url } = Astro.props;
     <blockquote class="article-copyright">
       {author && (
         <p>
-          <strong>{__("article_copyright.author")}</strong>
+          <strong><Icon name="fa6-solid:user" class="icon" aria-hidden="true" />{__("article_copyright.author")}</strong>
           {frontmatter.author || SITE.author} @ {SITE.title}
         </p>
       )}
       {link && (
         <p>
-          <strong>{__("article_copyright.permalink")}</strong>
+          <strong><Icon name="fa6-solid:link" class="icon" aria-hidden="true" />{__("article_copyright.permalink")}</strong>
           <a href={urlFor(`${url}/`, true)}>{urlFor(`${url}/`, true)}</a>
         </p>
       )}
       {title && (
         <p>
-          <strong>{__("article_copyright.title")}</strong>
+          <strong><Icon name="fa6-solid:pencil" class="icon" aria-hidden="true" />{__("article_copyright.title")}</strong>
           {frontmatter.title}
         </p>
       )}
       {date && (
         <p>
-          <strong>{__("article_copyright.date")}</strong>
+          <strong><Icon name="fa6-solid:calendar" class="icon" aria-hidden="true" />{__("article_copyright.date")}</strong>
           {dayjs(frontmatter.pubDate).format("YYYY-MM-DD HH:mm:ss")}
         </p>
       )}
       {updated && (
         <p>
-          <strong>{__("article_copyright.updated")}</strong>
+          <strong><Icon name="fa6-solid:calendar" class="icon" aria-hidden="true" />{__("article_copyright.updated")}</strong>
           {dayjs(frontmatter.updatedDate).format("YYYY-MM-DD HH:mm:ss")}
         </p>
       )}
       {license && (
         <p>
-          <strong>{__("article_copyright.license")}</strong>
+          <strong><Icon name="fa6-regular:copyright" class="icon" aria-hidden="true" />{__("article_copyright.license")}</strong>
           {__("article_copyright.license_content_before")}{" "}
           <a class="article-copyright-license-link" href={`https://creativecommons.org/licenses/${license_type}/4.0/deed.zh`} rel="noopener external nofollow noreferrer" target="_blank">
-            <Icon name="fa6-brands:creative-commons"/>
+            <Icon name="fa6-brands:creative-commons" aria-hidden="true" />
             {license_type.toUpperCase()}
           </a>
           {" "}{__("article_copyright.license_content_after")}
         </p>
-        <Icon class="article-copyright-bg" name="fa6-brands:creative-commons" />
+        <Icon class="article-copyright-bg" name="fa6-brands:creative-commons" aria-hidden="true" />
       )}
     </blockquote>
   )
@@ -79,6 +79,14 @@ const { frontmatter, url } = Astro.props;
     position: relative;
     overflow: hidden;
     word-break: break-all;
+
+    .icon {
+      width: 1em;
+      height: 1em;
+      display: inline-block;
+      margin: 0 4px;
+      vertical-align: -0.075em;
+    }
 
     p {
       font-size: 14px;
