@@ -8,7 +8,7 @@ type Props = {
 
 const { className = "" } = Astro.props;
 const { aplayer } = PLAYER;
-const lrcType = aplayer.options.lrcType ?? 0;
+const lrcType = aplayer.options.lrcType ?? (PLAYER.meting?.enable ? 3 : 0);
 
 const resolveUrl = (url: string) =>
   /^(data:|blob:)/.test(url) ? url : urlFor(url);
@@ -54,11 +54,124 @@ const playerConfig: PlayerConfig = {
       </script>
       <script>
         import APlayer from "aplayer";
-        import type { APlayerOptions } from "aplayer";
+        import type { APlayerAudio, APlayerOptions } from "aplayer";
+        import type { MetingConfig, PlayerConfig } from "../utils/config";
 
         import { onPageLoad } from "../utils/pageLoad";
 
+        const DEFAULT_METING_API =
+          "https://api.i-meto.com/meting/api?server=:server&type=:type&id=:id&r=:r";
+
+        const AUTO_LINK_PATTERNS: [RegExp, string, string][] = [
+          [/music\.163\.com.*song.*id=(\d+)/, "netease", "song"],
+          [/music\.163\.com.*album.*id=(\d+)/, "netease", "album"],
+          [/music\.163\.com.*artist.*id=(\d+)/, "netease", "artist"],
+          [/music\.163\.com.*playlist.*id=(\d+)/, "netease", "playlist"],
+          [/music\.163\.com.*discover\/toplist.*id=(\d+)/, "netease", "playlist"],
+          [/y\.qq\.com.*song\/(\w+)\.html/, "tencent", "song"],
+          [/y\.qq\.com.*album\/(\w+)\.html/, "tencent", "album"],
+          [/y\.qq\.com.*singer\/(\w+)\.html/, "tencent", "artist"],
+          [/y\.qq\.com.*playsquare\/(\w+)\.html/, "tencent", "playlist"],
+          [/y\.qq\.com.*playlist\/(\w+)\.html/, "tencent", "playlist"],
+          [/xiami\.com.*song\/(\w+)/, "xiami", "song"],
+          [/xiami\.com.*album\/(\w+)/, "xiami", "album"],
+          [/xiami\.com.*artist\/(\w+)/, "xiami", "artist"],
+          [/xiami\.com.*collect\/(\w+)/, "xiami", "playlist"],
+        ];
+
+        const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+        const resolveUrl = (url: string) => {
+          if (
+            /^(https?:)?\/\//.test(url) ||
+            /^(data:|blob:)/.test(url) ||
+            /^(\.\/|\.\.\/)/.test(url)
+          ) {
+            return url;
+          }
+          let path = url;
+          if (base && (path === base || path.startsWith(`${base}/`))) {
+            path = path.slice(base.length) || "/";
+          }
+          return path.startsWith("/") ? `${base}${path}` : `${base}/${path}`;
+        };
+
+        const resolveMetingAudio = (
+          audio: APlayerAudio,
+          lrcType: number
+        ): APlayerAudio => ({
+          ...audio,
+          url: resolveUrl(audio.url),
+          ...(audio.cover ? { cover: resolveUrl(audio.cover) } : {}),
+          ...(audio.pic ? { pic: resolveUrl(audio.pic) } : {}),
+          ...(lrcType === 3 && audio.lrc
+            ? { lrc: resolveUrl(audio.lrc) }
+            : {}),
+        });
+
+        const fetchMetingAudio = async (
+          meting: MetingConfig,
+          lrcType: number
+        ): Promise<APlayerAudio[]> => {
+          const options = meting.options ?? {};
+          let server = options.server;
+          let type = options.type;
+          let id = options.id;
+
+          if (options.auto) {
+            for (const [pattern, autoServer, autoType] of AUTO_LINK_PATTERNS) {
+              const match = pattern.exec(options.auto);
+              if (match) {
+                server = autoServer;
+                type = autoType;
+                id = match[1];
+                break;
+              }
+            }
+          }
+
+          const api = (meting.meting_api || DEFAULT_METING_API)
+            .replace(":server", String(server ?? ""))
+            .replace(":type", String(type ?? ""))
+            .replace(":id", String(id ?? ""))
+            .replace(":auth", String(options.auth ?? ""))
+            .replace(":r", String(Math.random()));
+
+          const response = await fetch(api);
+          if (!response.ok) {
+            throw new Error(
+              `Meting API request failed with status ${response.status}`
+            );
+          }
+          const data: unknown = await response.json();
+          if (!Array.isArray(data)) {
+            throw new Error("Meting API response is not an array");
+          }
+          return (data as APlayerAudio[]).map((audio) =>
+            resolveMetingAudio(audio, lrcType)
+          );
+        };
+
+        const loadAudio = async (
+          config: PlayerConfig,
+          lrcType: number
+        ): Promise<APlayerAudio[]> => {
+          const options = config.aplayer.options ?? {};
+          if (!config.meting?.enable) return options.audio ?? [];
+
+          try {
+            return await fetchMetingAudio(config.meting, lrcType);
+          } catch (error) {
+            console.warn(
+              "Failed to load Meting playlist, falling back to configured audio",
+              error
+            );
+            return options.audio ?? [];
+          }
+        };
+
         let player: APlayer | undefined;
+        let initializing = false;
 
         const mobileQuery = "(max-width: 959px)";
         const disableMobileQuery = "(max-width: 768px)";
@@ -71,14 +184,9 @@ const playerConfig: PlayerConfig = {
           }
         };
 
-        const initPlayer = () => {
+        const initPlayer = async () => {
           const config = window.__REIMU_PLAYER_CONFIG__;
           if (!config?.aplayer.enable) return;
-
-          if (player) {
-            movePlayerToBodyOnMobile();
-            return;
-          }
 
           if (
             config.disable_on_mobile &&
@@ -87,31 +195,58 @@ const playerConfig: PlayerConfig = {
             return;
           }
 
+          if (player) {
+            movePlayerToBodyOnMobile();
+            return;
+          }
+
+          movePlayerToBodyOnMobile();
+          if (initializing) return;
+
           const container = document.getElementById("aplayer");
           if (!container) return;
 
           const isMobile = window.matchMedia(mobileQuery).matches;
-          movePlayerToBodyOnMobile();
-
           const options = config.aplayer.options ?? {};
-          const aplayerOptions: APlayerOptions = {
-            container,
-            theme: "var(--color-link)",
-            audio: options.audio ?? [],
-            fixed: isMobile ? true : (options.fixed ?? false),
-            autoplay: options.autoplay ?? false,
-            loop: options.loop ?? "all",
-            order: options.order ?? "list",
-            preload: options.preload ?? "auto",
-            volume: options.volume ?? 0.7,
-            mutex: options.mutex ?? true,
-            listFolded: options.listFolded ?? false,
-            lrcType: options.lrcType ?? 0,
-          };
-          player = new APlayer(aplayerOptions);
+          const lrcType =
+            options.lrcType ?? (config.meting?.enable ? 3 : 0);
+          const storageName =
+            options.storageName ??
+            (config.meting?.enable ? "metingjs" : undefined);
+
+          initializing = true;
+          try {
+            const audio = await loadAudio(config, lrcType);
+            const currentContainer = document.getElementById("aplayer");
+            if (!currentContainer) return;
+
+            const fixed = isMobile ? true : (options.fixed ?? false);
+            const aplayerOptions: APlayerOptions = {
+              container: currentContainer,
+              theme: "var(--color-link)",
+              audio,
+              fixed,
+              autoplay: options.autoplay ?? false,
+              loop: options.loop ?? "all",
+              order: options.order ?? "list",
+              preload: options.preload ?? "auto",
+              volume: options.volume ?? 0.7,
+              mutex: options.mutex ?? true,
+              listFolded: options.listFolded ?? fixed,
+              lrcType,
+              ...(storageName ? { storageName } : {}),
+            };
+            player = new APlayer(aplayerOptions);
+          } catch (error) {
+            console.warn("Failed to initialize APlayer", error);
+          } finally {
+            initializing = false;
+          }
         };
 
-        onPageLoad(initPlayer);
+        onPageLoad(() => {
+          void initPlayer();
+        });
       </script>
     </>
   )

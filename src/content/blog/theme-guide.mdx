@@ -600,7 +600,17 @@ export default {
         volume: 0.7,
         mutex: true,
         listFolded: false,
-        lrcType: 0, // 0 / 1 / 2 / 3
+        // lrcType: 0, // 可选，默认：APlayer 为 0，Meting 为 3
+      },
+    },
+    meting: {
+      enable: false, // 需同时启用 aplayer.enable
+      meting_api: "", // 自定义 Meting API，留空使用默认 API
+      options: {
+        id: "", // 歌单/歌曲/专辑 ID 或搜索关键词
+        server: "netease", // netease / tencent / kugou / xiami / baidu
+        type: "playlist", // song / playlist / album / search / artist
+        auto: "", // 音乐页面链接，可选
       },
     },
   },
@@ -608,6 +618,8 @@ export default {
 ```
 
 `fixed: true` 时播放器固定展示，否则显示在侧边栏 `position` 指定的位置。`lrcType` 等 APlayer 选项请参考 [APlayer 文档](https://aplayer.js.org/#/home?id=options)；本主题额外支持 `lrcType: 2` 时直接通过 `audio.lrc` 提供 HTML 歌词。
+
+启用 `meting.enable` 后，播放器会通过 Meting API 加载歌曲并覆盖 `aplayer.options.audio`；`options.auto` 可直接填写网易云、QQ 音乐或虾米音乐的页面链接。配置项参考 [MetingJS 文档](https://github.com/metowolf/MetingJS#option)。
 
 ### 三角徽标
 

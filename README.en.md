@@ -607,7 +607,17 @@ export default {
         volume: 0.7,
         mutex: true,
         listFolded: false,
-        lrcType: 0, // 0 / 1 / 2 / 3
+        // lrcType: 0, // Optional; defaults to 0 for APlayer and 3 for Meting
+      },
+    },
+    meting: {
+      enable: false, // Requires aplayer.enable
+      meting_api: "", // Custom Meting API; blank uses the default API
+      options: {
+        id: "", // Playlist / song / album ID or search keyword
+        server: "netease", // netease / tencent / kugou / xiami / baidu
+        type: "playlist", // song / playlist / album / search / artist
+        auto: "", // Music page URL, optional
       },
     },
   },
@@ -615,6 +625,8 @@ export default {
 ```
 
 With `fixed: true`, the player is displayed in fixed mode; otherwise it appears in the sidebar at the configured `position`. See the [APlayer documentation](https://aplayer.js.org/#/home?id=options) for more options.
+
+When `meting.enable` is enabled, the player loads tracks through the Meting API and overrides `aplayer.options.audio`. `options.auto` can be set directly to a NetEase, QQ Music, or Xiami music page URL. See the [MetingJS documentation](https://github.com/metowolf/MetingJS#option) for the available options.
 
 ##### Triangle Badge
 

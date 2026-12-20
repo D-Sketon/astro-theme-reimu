@@ -31,7 +31,17 @@ const config = {
         volume: 0.7,
         mutex: true,
         listFolded: false,
-        lrcType: 0,
+        // lrcType: 0, // Optional; defaults to 0 for APlayer and 3 for Meting
+      },
+    },
+    meting: {
+      enable: false,
+      meting_api: "", // custom api
+      options: {
+        id: "",
+        server: "netease",
+        type: "playlist",
+        auto: "",
       },
     },
   },

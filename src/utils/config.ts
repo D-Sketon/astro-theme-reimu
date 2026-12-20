@@ -182,6 +182,20 @@ export interface SidebarConfig {
   avatar: string;
 }
 
+export interface MetingOptions {
+  id?: string | number;
+  server?: string;
+  type?: string;
+  auto?: string;
+  auth?: string;
+}
+
+export interface MetingConfig {
+  enable: boolean;
+  meting_api?: string;
+  options: MetingOptions;
+}
+
 export interface PlayerConfig {
   disable_on_mobile: boolean;
   position: "before_sidebar" | "after_sidebar" | "after_widget";
@@ -189,6 +203,7 @@ export interface PlayerConfig {
     enable: boolean;
     options: APlayerOptions;
   };
+  meting?: MetingConfig;
 }
 
 export interface MenuConfig {
@@ -281,7 +296,18 @@ export const FRIEND = typedConfig.friend;
 export const COPYRIGHT = typedConfig.copyright;
 export const PRELOADER = typedConfig.preloader;
 export const SIDEBAR = typedConfig.sidebar;
-export const PLAYER: PlayerConfig = typedConfig.player ?? {
+const DEFAULT_METING: MetingConfig = {
+  enable: false,
+  meting_api: "",
+  options: {
+    id: "",
+    server: "netease",
+    type: "playlist",
+    auto: "",
+  },
+};
+
+const DEFAULT_PLAYER: PlayerConfig = {
   disable_on_mobile: false,
   position: "before_sidebar",
   aplayer: {
@@ -296,7 +322,28 @@ export const PLAYER: PlayerConfig = typedConfig.player ?? {
       volume: 0.7,
       mutex: true,
       listFolded: false,
-      lrcType: 0,
+    },
+  },
+  meting: DEFAULT_METING,
+};
+
+export const PLAYER: PlayerConfig = {
+  ...DEFAULT_PLAYER,
+  ...(typedConfig.player ?? {}),
+  aplayer: {
+    ...DEFAULT_PLAYER.aplayer,
+    ...typedConfig.player?.aplayer,
+    options: {
+      ...DEFAULT_PLAYER.aplayer.options,
+      ...typedConfig.player?.aplayer?.options,
+    },
+  },
+  meting: {
+    ...DEFAULT_METING,
+    ...typedConfig.player?.meting,
+    options: {
+      ...DEFAULT_METING.options,
+      ...typedConfig.player?.meting?.options,
     },
   },
 };
