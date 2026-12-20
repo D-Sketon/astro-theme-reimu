@@ -24,6 +24,7 @@ const blog = defineCollection({
     sponsor: z.boolean().optional(),
     copyright: z.boolean().optional(),
     share: z.boolean().optional(),
+    sticky: z.boolean().optional(),
   }),
 });
 

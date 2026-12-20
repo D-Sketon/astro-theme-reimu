@@ -641,6 +641,9 @@ categories:
 | copyright   | 是否显示版权声明       | `boolean`            | 否   | -       |
 | share       | 是否显示分享按钮       | `boolean`            | 否   | -       |
 | outdated    | 文章是否过期           | `boolean`            | 否   | `false` |
+| sticky      | 是否置顶到首页         | `boolean`            | 否   | `false` |
+
+将 `sticky` 设为 `true` 可将文章置顶到首页；置顶只影响首页排序，归档、分类、标签等列表仍按时间排序。
 
 </details>
 

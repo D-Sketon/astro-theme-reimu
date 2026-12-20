@@ -5,9 +5,9 @@ import { Icon } from "astro-icon/components";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { SITE, HOME_CATEGORIES, BANNER } from "../utils/config";
 import randomCover from "../utils/randomCover";
-import { _p } from "../utils/i18n";
+import { __, _p } from "../utils/i18n";
 import { formatWordCount } from "../utils/wordCount";
-import { getPostReadingStats, getSortedPosts } from "../utils/posts";
+import { getHomePosts, getPostReadingStats } from "../utils/posts";
 import Footer from "../components/Footer.astro";
 import Pagination from "../components/Pagination.astro";
 import HeaderTitle from "../components/partial/HeaderTitle.astro";
@@ -29,7 +29,7 @@ type Props = {
 };
 
 export async function getStaticPaths({ paginate }: { paginate: Function }) {
-  const sortedPosts = await getSortedPosts();
+  const sortedPosts = await getHomePosts();
   return paginate(sortedPosts, {
     pageSize: 10,
   });
@@ -75,6 +75,12 @@ const postsWithStats = page.data.map((post) => ({
               href={urlFor(`blog/${post.id}`)}
               aria-label={post.id}
             />
+            {post.data.sticky && (
+              <div class="post-sticky">
+                <Icon name="fa6-solid:thumbs-up" size={15} />
+                {__("sticky")}
+              </div>
+            )}
             <div class:list={["post-cover", { right: index % 2 === 1 }]}>
               <img
                 loading="lazy"
@@ -296,5 +302,26 @@ const postsWithStats = page.data.map((post) => ({
     overflow: hidden;
     text-overflow: ellipsis;
     transition: color 0.3s;
+  }
+
+  .post-sticky {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    top: 0;
+    left: 0;
+    width: 70px;
+    height: 35px;
+    background: var(--color-sticky);
+    color: var(--red-1);
+    font-weight: bold;
+    font-size: 15px;
+    z-index: 1;
+    transition: 0.3s;
+    border-top-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+    pointer-events: none;
   }
 </style>

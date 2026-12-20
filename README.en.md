@@ -641,6 +641,9 @@ Your article content...
 | copyright   | Show copyright notice         | `boolean`            | No       | -       |
 | share       | Show share buttons            | `boolean`            | No       | -       |
 | outdated    | Article is outdated           | `boolean`            | No       | `false` |
+| sticky      | Pin article to the home page  | `boolean`            | No       | `false` |
+
+Set `sticky` to `true` to pin an article to the top of the home page. Pinning only affects home page ordering; archives, categories, tags, and other lists remain ordered by date.
 
 </details>
 

@@ -18,6 +18,7 @@ export type SiteStats = {
 
 let postsPromise: Promise<BlogPost[]> | null = null;
 let sortedPostsPromise: Promise<BlogPost[]> | null = null;
+let homePostsPromise: Promise<BlogPost[]> | null = null;
 let siteStatsPromise: Promise<SiteStats> | null = null;
 let tagStatsPromise: Promise<Map<string, number>> | null = null;
 let categoryStatsPromise: Promise<Map<string, number>> | null = null;
@@ -39,6 +40,17 @@ export async function getSortedPosts(): Promise<BlogPost[]> {
     );
   }
   return [...(await sortedPostsPromise)];
+}
+
+export async function getHomePosts(): Promise<BlogPost[]> {
+  if (!homePostsPromise) {
+    homePostsPromise = getSortedPosts().then((posts) =>
+      posts.sort(
+        (a, b) => (b.data.sticky ? 1 : 0) - (a.data.sticky ? 1 : 0)
+      )
+    );
+  }
+  return [...(await homePostsPromise)];
 }
 
 export function getReadingStats(content: string): ReadingStats {
