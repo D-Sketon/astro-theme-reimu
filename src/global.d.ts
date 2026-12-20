@@ -1,4 +1,4 @@
-import type { FireworkConfig } from "./utils/config";
+import type { FireworkConfig, PlayerConfig } from "./utils/config";
 
 export type LoaderOptions =
   | string
@@ -7,6 +7,7 @@ export type LoaderOptions =
 declare global {
   interface Window {
     __FIREWORK_CONFIG__?: FireworkConfig;
+    __REIMU_PLAYER_CONFIG__?: PlayerConfig;
     __reimuThemeInitialized?: boolean;
     __REIMU_POST__?: {
       title: string;

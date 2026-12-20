@@ -65,6 +65,7 @@ import TabItem from '../../components/mdx/TabItem.astro';
 - 🎨 AOS 滚动动画
 - 🎯 鼠标特效
 - 🖱️ 灵梦鼠标指针
+- 🎵 APlayer 音乐播放器
 
 ### 导航与结构
 
@@ -570,6 +571,43 @@ export default {
   },
 };
 ```
+
+### 音乐播放器
+
+基于 APlayer，默认关闭。启用后在站内切换页面时音乐不会中断。
+
+```typescript
+export default {
+  player: {
+    disable_on_mobile: false, // 是否在移动端（<= 768px）禁用
+    position: "before_sidebar", // before_sidebar / after_sidebar / after_widget
+    aplayer: {
+      enable: false,
+      options: {
+        audio: [
+          {
+            name: "歌曲名",
+            artist: "歌手",
+            url: "/music/song.mp3", // 本地文件放在 public/music/ 下
+            cover: "/music/cover.jpg",
+          },
+        ],
+        fixed: false,
+        autoplay: false,
+        loop: "all", // all / one / none
+        order: "list", // list / random
+        preload: "auto", // auto / metadata / none
+        volume: 0.7,
+        mutex: true,
+        listFolded: false,
+        lrcType: 0, // 0 / 1 / 2 / 3
+      },
+    },
+  },
+};
+```
+
+`fixed: true` 时播放器固定展示，否则显示在侧边栏 `position` 指定的位置。`lrcType` 等 APlayer 选项请参考 [APlayer 文档](https://aplayer.js.org/#/home?id=options)；本主题额外支持 `lrcType: 2` 时直接通过 `audio.lrc` 提供 HTML 歌词。
 
 ### 三角徽标
 

@@ -1,4 +1,7 @@
 ---
+import { PLAYER } from "../utils/config";
+
+import MusicPlayer from "./MusicPlayer.astro";
 import SidebarWrapper from "./sidebar/SidebarWrapper.astro";
 import Widget from "./Widget.astro";
 
@@ -13,10 +16,15 @@ type Props = {
 };
 
 const { isPost = false, headings = [], toc = true } = Astro.props;
+
+const showSidebarPlayer =
+  PLAYER.aplayer.enable && PLAYER.aplayer.options.fixed !== true;
+const playerPosition = PLAYER.position;
 ---
 
 <aside id="sidebar" aria-label="Sidebar">
   <div class={`sidebar-wrapper-container ${isPost ? "sticky" : ""}`}>
+    {showSidebarPlayer && playerPosition === "before_sidebar" && <MusicPlayer />}
     <div class="sidebar-wrapper">
       <SidebarWrapper
         isPost={isPost}
@@ -25,7 +33,17 @@ const { isPost = false, headings = [], toc = true } = Astro.props;
         aos={"fade-up"}
       />
     </div>
+    {
+      showSidebarPlayer && playerPosition === "after_sidebar" && (
+        <MusicPlayer className="aplayer-after-sidebar" />
+      )
+    }
     <Widget isPost={isPost} />
+    {
+      showSidebarPlayer && playerPosition === "after_widget" && (
+        <MusicPlayer className="aplayer-after-widget" />
+      )
+    }
   </div>
 </aside>
 

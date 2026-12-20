@@ -15,6 +15,27 @@ const config = {
     position: "right", // left or right
   },
 
+  // Music player powered by APlayer
+  player: {
+    disable_on_mobile: false, // Disable player on screens <= 768px
+    position: "before_sidebar", // before_sidebar / after_sidebar / after_widget
+    aplayer: {
+      enable: false,
+      options: {
+        audio: [],
+        fixed: false,
+        autoplay: false,
+        loop: "all",
+        order: "list",
+        preload: "auto",
+        volume: 0.7,
+        mutex: true,
+        listFolded: false,
+        lrcType: 0,
+      },
+    },
+  },
+
   widgets: ["recent_posts", "category", "tag", "tagcloud"],
 
   menu: [
@@ -150,6 +171,7 @@ const config = {
     reactionsEnabled: 1,
     emitMetadata: 0,
     inputPosition: "bottom",
+    lang: "zh-CN",
     theme: {
       // leave empty to use the built-in Reimu theme, or specify a Giscus theme name / custom CSS URL
       light: "",

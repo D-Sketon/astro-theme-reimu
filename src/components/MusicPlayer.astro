@@ -1,0 +1,118 @@
+---
+import { PLAYER, type PlayerConfig } from "../utils/config";
+import { urlFor } from "../utils/urlFor";
+
+type Props = {
+  className?: string;
+};
+
+const { className = "" } = Astro.props;
+const { aplayer } = PLAYER;
+const lrcType = aplayer.options.lrcType ?? 0;
+
+const resolveUrl = (url: string) =>
+  /^(data:|blob:)/.test(url) ? url : urlFor(url);
+
+const playerConfig: PlayerConfig = {
+  ...PLAYER,
+  aplayer: {
+    ...aplayer,
+    options: {
+      ...aplayer.options,
+      audio: (aplayer.options.audio ?? []).map((audio) => ({
+        ...audio,
+        url: resolveUrl(audio.url),
+        ...(audio.cover ? { cover: resolveUrl(audio.cover) } : {}),
+        ...(lrcType === 3 && audio.lrc
+          ? { lrc: resolveUrl(audio.lrc) }
+          : {}),
+      })),
+    },
+  },
+};
+---
+
+{
+  aplayer.enable && (
+    <>
+      <div
+        id="reimu-music-player"
+        class="music-player"
+        transition:persist="reimu-aplayer"
+      >
+        <div id="aplayer" class={className}>
+          {
+            lrcType === 2 &&
+              (aplayer.options.audio ?? []).map((audio) => (
+                <pre class="aplayer-lrc-content" set:html={audio.lrc ?? ""} />
+              ))
+          }
+        </div>
+      </div>
+      <script is:inline define:vars={{ playerConfig }}>
+        window.__REIMU_PLAYER_CONFIG__ = playerConfig;
+      </script>
+      <script>
+        import APlayer from "aplayer";
+        import type { APlayerOptions } from "aplayer";
+
+        import { onPageLoad } from "../utils/pageLoad";
+
+        let player: APlayer | undefined;
+
+        const mobileQuery = "(max-width: 959px)";
+        const disableMobileQuery = "(max-width: 768px)";
+
+        const movePlayerToBodyOnMobile = () => {
+          if (!window.matchMedia(mobileQuery).matches) return;
+          const element = document.getElementById("reimu-music-player");
+          if (element && element.parentElement?.closest("aside")) {
+            document.body.appendChild(element);
+          }
+        };
+
+        const initPlayer = () => {
+          const config = window.__REIMU_PLAYER_CONFIG__;
+          if (!config?.aplayer.enable) return;
+
+          if (player) {
+            movePlayerToBodyOnMobile();
+            return;
+          }
+
+          if (
+            config.disable_on_mobile &&
+            window.matchMedia(disableMobileQuery).matches
+          ) {
+            return;
+          }
+
+          const container = document.getElementById("aplayer");
+          if (!container) return;
+
+          const isMobile = window.matchMedia(mobileQuery).matches;
+          movePlayerToBodyOnMobile();
+
+          const options = config.aplayer.options ?? {};
+          const aplayerOptions: APlayerOptions = {
+            container,
+            theme: "var(--color-link)",
+            audio: options.audio ?? [],
+            fixed: isMobile ? true : (options.fixed ?? false),
+            autoplay: options.autoplay ?? false,
+            loop: options.loop ?? "all",
+            order: options.order ?? "list",
+            preload: options.preload ?? "auto",
+            volume: options.volume ?? 0.7,
+            mutex: options.mutex ?? true,
+            listFolded: options.listFolded ?? false,
+            lrcType: options.lrcType ?? 0,
+          };
+          player = new APlayer(aplayerOptions);
+        };
+
+        onPageLoad(initPlayer);
+      </script>
+    </>
+  )
+}

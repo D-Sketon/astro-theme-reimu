@@ -578,6 +578,44 @@ export default {
 };
 ```
 
+##### 音乐播放器
+
+基于 APlayer，默认关闭。启用后在站内切换页面时音乐不会中断。
+
+```typescript
+export default {
+  player: {
+    disable_on_mobile: false, // 是否在移动端（<= 768px）禁用
+    position: "before_sidebar", // before_sidebar / after_sidebar / after_widget
+    aplayer: {
+      enable: false,
+      options: {
+        audio: [
+          // {
+          //   name: "歌曲名",
+          //   artist: "歌手",
+          //   url: "/music/song.mp3",
+          //   cover: "/music/cover.jpg",
+          //   lrc: "",
+          // },
+        ],
+        fixed: false,
+        autoplay: false,
+        loop: "all", // all / one / none
+        order: "list", // list / random
+        preload: "auto", // auto / metadata / none
+        volume: 0.7,
+        mutex: true,
+        listFolded: false,
+        lrcType: 0, // 0 / 1 / 2 / 3
+      },
+    },
+  },
+};
+```
+
+`fixed: true` 时播放器固定展示，否则显示在侧边栏 `position` 指定的位置。其他 APlayer 参数请参考 [APlayer 文档](https://aplayer.js.org/#/home?id=options)。
+
 ##### 三角徽标
 
 ```typescript

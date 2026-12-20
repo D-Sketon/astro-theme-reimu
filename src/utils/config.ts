@@ -1,3 +1,4 @@
+import type { APlayerOptions } from "aplayer";
 import type { FireworkOptions } from "mouse-firework";
 
 import config from "../config";
@@ -181,6 +182,15 @@ export interface SidebarConfig {
   avatar: string;
 }
 
+export interface PlayerConfig {
+  disable_on_mobile: boolean;
+  position: "before_sidebar" | "after_sidebar" | "after_widget";
+  aplayer: {
+    enable: boolean;
+    options: APlayerOptions;
+  };
+}
+
 export interface MenuConfig {
   name: string;
   url: string;
@@ -240,6 +250,7 @@ export interface ThemeConfig {
   copyright: CopyrightConfig;
   preloader: PreloaderConfig;
   sidebar: SidebarConfig;
+  player?: PlayerConfig;
   menu: MenuConfig[];
   banner: string;
   banner_srcset: BannerSrcSetConfig;
@@ -270,6 +281,25 @@ export const FRIEND = typedConfig.friend;
 export const COPYRIGHT = typedConfig.copyright;
 export const PRELOADER = typedConfig.preloader;
 export const SIDEBAR = typedConfig.sidebar;
+export const PLAYER: PlayerConfig = typedConfig.player ?? {
+  disable_on_mobile: false,
+  position: "before_sidebar",
+  aplayer: {
+    enable: false,
+    options: {
+      audio: [],
+      fixed: false,
+      autoplay: false,
+      loop: "all",
+      order: "list",
+      preload: "auto",
+      volume: 0.7,
+      mutex: true,
+      listFolded: false,
+      lrcType: 0,
+    },
+  },
+};
 export const WIDGETS = typedConfig.widgets;
 export const MENU = typedConfig.menu;
 export const BANNER = typedConfig.banner;

@@ -3,10 +3,13 @@ import "../styles/global.css";
 import "@reimujs/aos/dist/aos.css";
 
 import { ClientRouter } from "astro:transitions";
+import aplayerCssUrl from "aplayer/dist/APlayer.min.css?url";
 
+import aplayerStyleUrl from "../styles/aplayer.css?url";
 import {
   BANNER,
   BANNER_SRCSET,
+  PLAYER,
   PRELOADER,
   REIMU_CURSOR,
   SITE,
@@ -20,6 +23,7 @@ import Header from "../components/Header.astro";
 import AfterFooter from "../components/AfterFooter.astro";
 import ToTop from "../components/partial/ToTop.astro";
 import Loader from "../components/partial/Loader.astro";
+import MusicPlayer from "../components/MusicPlayer.astro";
 import Sidebar from "../components/Sidebar.astro";
 import MobileNav from "../components/MobileNav.astro";
 import SidebarScript from "../components/sidebar/SidebarScript.astro";
@@ -85,6 +89,14 @@ const cursorStyle = REIMU_CURSOR.enable
       }
     </style>
     <VendorScript />
+    {
+      PLAYER.aplayer.enable && (
+        <>
+          <link rel="stylesheet" href={aplayerCssUrl} />
+          <link rel="stylesheet" href={aplayerStyleUrl} />
+        </>
+      )
+    }
     <ClientRouter />
   </head>
   <body>
@@ -113,6 +125,11 @@ const cursorStyle = REIMU_CURSOR.enable
       }
     </main>
     <slot name="footer" />
+    {
+      PLAYER.aplayer.enable && PLAYER.aplayer.options.fixed === true && (
+        <MusicPlayer />
+      )
+    }
     <AfterFooter />
     <ToTop imageUrl={urlFor("images/taichi.png")} />
     <MobileNav isPost={isPost} headings={headings} toc={toc} />

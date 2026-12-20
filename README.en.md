@@ -578,6 +578,44 @@ export default {
 };
 ```
 
+##### Music Player
+
+Powered by APlayer and disabled by default. When enabled, music continues playing across client-side page navigation.
+
+```typescript
+export default {
+  player: {
+    disable_on_mobile: false, // Disable player on screens <= 768px
+    position: "before_sidebar", // before_sidebar / after_sidebar / after_widget
+    aplayer: {
+      enable: false,
+      options: {
+        audio: [
+          // {
+          //   name: "Song name",
+          //   artist: "Artist",
+          //   url: "/music/song.mp3",
+          //   cover: "/music/cover.jpg",
+          //   lrc: "",
+          // },
+        ],
+        fixed: false,
+        autoplay: false,
+        loop: "all", // all / one / none
+        order: "list", // list / random
+        preload: "auto", // auto / metadata / none
+        volume: 0.7,
+        mutex: true,
+        listFolded: false,
+        lrcType: 0, // 0 / 1 / 2 / 3
+      },
+    },
+  },
+};
+```
+
+With `fixed: true`, the player is displayed in fixed mode; otherwise it appears in the sidebar at the configured `position`. See the [APlayer documentation](https://aplayer.js.org/#/home?id=options) for more options.
+
 ##### Triangle Badge
 
 ```typescript

@@ -23,6 +23,7 @@
     "@expressive-code/plugin-line-numbers": "^0.44.4",
     "@reimujs/aos": "^0.1.4",
     "@zumer/snapdom": "^3.10.2",
+    "aplayer": "1.10.1",
     "astro": "^7.5.2",
     "astro-expressive-code": "^0.44.4",
     "astro-icon": "^1.2.0",
