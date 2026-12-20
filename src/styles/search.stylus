@@ -117,7 +117,7 @@
   opacity: .5;
 }
 
-hr {
+.reimu-results hr {
   margin: 16px 0 8px 0;
   border: none;
   height: 1px;

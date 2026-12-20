@@ -10,6 +10,7 @@ export type ReadingStats = {
 
 export type SiteStats = {
   postCount: number;
+  categoryCount: number;
   tagCount: number;
   words: number;
   minutes: number;
@@ -59,17 +60,20 @@ export function getSiteStats(): Promise<SiteStats> {
     siteStatsPromise = getPosts().then((posts) => {
       let words = 0;
       let minutes = 0;
+      const categories = new Set<string>();
       const tags = new Set<string>();
 
       for (const post of posts) {
         const stats = getPostReadingStats(post);
         words += stats.words;
         minutes += stats.minutes;
+        post.data.categories?.forEach((category) => categories.add(category));
         post.data.tags?.forEach((tag) => tags.add(tag));
       }
 
       return {
         postCount: posts.length,
+        categoryCount: categories.size,
         tagCount: tags.size,
         words,
         minutes,

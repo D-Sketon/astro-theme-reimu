@@ -139,14 +139,12 @@
     transition: 0.3s;
   }
 
-  p {
-    code,
-    kbd {
-      background: var(--color-code-background);
-      padding: 1px 4px;
-      border-radius: 6px;
-      color: var(--color-link);
-    }
+  :not(pre) > code,
+  kbd {
+    background: var(--color-code-background);
+    padding: 1px 4px;
+    border-radius: 6px;
+    color: var(--color-link);
   }
 
   pre.mermaid {

@@ -23,6 +23,34 @@
   h2 {
     font-size: 1.75em;
     margin-bottom: 40px;
+    position: relative;
+
+    &:before {
+      content: "";
+      width: 100%;
+      border-bottom: 1px solid var(--color-h2-border);
+      position: absolute;
+      bottom: -15px;
+      box-sizing: unset;
+      transition: 1s;
+    }
+
+    &:after {
+      transition: 0.3s;
+      content: "";
+      position: absolute;
+      background: var(--color-h2-after);
+      width: 1em;
+      height: 7px;
+      bottom: -18px;
+      left: 0;
+      border-radius: 8px;
+      box-shadow: var(--shadow-red-6-shadow);
+    }
+
+    &:hover:after {
+      width: 3em;
+    }
   }
 
   h3 {
@@ -40,6 +68,41 @@
   h6 {
     font-size: 1em;
     color: var(--grey-9);
+  }
+
+  strong {
+    font-weight: bold;
+  }
+
+  em,
+  cite {
+    font-style: italic;
+  }
+
+  sup,
+  sub {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+
+  sup {
+    top: -0.5em;
+  }
+
+  sub {
+    bottom: -0.2em;
+  }
+
+  small {
+    font-size: 0.85em;
+  }
+
+  acronym,
+  abbr {
+    text-decoration: none;
+    border-bottom: 1px dotted;
   }
 
   p,
@@ -80,6 +143,10 @@
 
   ol {
     list-style: decimal;
+  }
+
+  dt {
+    font-weight: bold;
   }
 
   li {
@@ -135,7 +202,7 @@
       margin: 24px 0;
 
       cite::before {
-        content: "“";
+        content: "—";
         padding: 0 8px;
       }
     }
@@ -178,8 +245,21 @@
   }
 
   hr {
+    margin: 12px 0;
+    opacity: 0.3;
+    height: 4px;
+    background-image: linear-gradient(to right, var(--red-0) 50%, transparent 0%);
+    background-size: 50px 4px;
+    background-repeat: repeat-x;
+    border: none;
     border-style: none !important;
     background-color: transparent !important;
+    filter: drop-shadow(0px 0px 2px var(--red-1));
+    transition: opacity 0.3s, color 0.3s;
+
+    &:hover {
+      opacity: 0.5;
+    }
   }
 
   pre,

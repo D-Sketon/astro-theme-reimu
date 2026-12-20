@@ -15,7 +15,7 @@ const { prev, next } = Astro.props;
 
 {
   (prev || next) && (
-    <nav id="article-nav" class="wow fadeInUp">
+    <nav id="article-nav" data-aos="fade-up">
       {prev && (
         <div class="article-nav-link-wrap article-nav-link-left">
           <img

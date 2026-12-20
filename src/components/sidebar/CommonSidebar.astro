@@ -23,12 +23,16 @@ const normalizedPath = currentPath.endsWith('/') && currentPath.length > 1
 
 <div class="sidebar-state">
   <div class="sidebar-state-article">
-    <div class="sidebar-state-number">{stats.postCount}</div>
     <div>{__("sidebar.post")}</div>
+    <div class="sidebar-state-number">{stats.postCount}</div>
+  </div>
+  <div class="sidebar-state-category">
+    <div>{__("sidebar.category")}</div>
+    <div class="sidebar-state-number">{stats.categoryCount}</div>
   </div>
   <div class="sidebar-state-tag">
-    <div class="sidebar-state-number">{stats.tagCount}</div>
     <div>{__("sidebar.tag")}</div>
+    <div class="sidebar-state-number">{stats.tagCount}</div>
   </div>
 </div>
 

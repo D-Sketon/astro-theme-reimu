@@ -10,6 +10,7 @@ import icon from "astro-icon";
 import mermaid from 'astro-mermaid';
 
 import { satteriLazyLoadImage } from './src/plugins/lazyLoadImage.mjs';
+import { satteriTableWrapper } from './src/plugins/tableWrapper.mjs';
 
 // https://astro.build/config
 export default defineConfig({
@@ -19,7 +20,7 @@ export default defineConfig({
     processor: satteri({
       features: { math: true, rawHtml: true },
       mdastPlugins: [satteriKatex()],
-      hastPlugins: [satteriLazyLoadImage()],
+      hastPlugins: [satteriLazyLoadImage(), satteriTableWrapper()],
     }),
     syntaxHighlight: false
   },

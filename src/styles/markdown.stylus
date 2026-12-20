@@ -13,6 +13,12 @@
     margin: 16px 0;
   }
 
+  p,
+  ul,
+  dl {
+    word-wrap: break-word;
+  }
+
   h1,
   h2,
   h3,
@@ -73,6 +79,21 @@
     width: 100%;
     border-collapse: collapse;
     border-spacing: 0;
+  }
+
+  div.table-wrapper {
+    overflow-x: auto;
+    width: 100%;
+
+    table {
+      width: max-content;
+      min-width: 100%;
+    }
+
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
   }
 
   th {

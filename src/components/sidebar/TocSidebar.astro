@@ -51,8 +51,8 @@ function buildTocTree(headings: typeof Astro.props.headings) {
 const tocTree = buildTocTree(headings);
 ---
 
+<div class="toc-title">{__("toc")}</div>
 <div class="sidebar-toc-wrapper">
-  <div class="toc-title">{__("toc")}</div>
   {
     tocTree.length > 0 && (
       <ol class="toc">

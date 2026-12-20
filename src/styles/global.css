@@ -67,6 +67,12 @@
   img {
     filter: brightness(70%);
   }
+
+  .pswp__img {
+    opacity: 1;
+    filter: none;
+    animation: none;
+  }
 }
 
 html,
