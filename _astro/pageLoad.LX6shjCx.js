@@ -1,0 +1,1 @@
+function e(e,t){let n=!1,r=()=>{n||(n=!0,e())};document.addEventListener(`astro:page-load`,r),document.addEventListener(`astro:before-swap`,()=>{n&&(n=!1,t?.())}),document.readyState!==`loading`&&r()}export{e as t};

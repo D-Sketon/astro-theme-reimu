@@ -1,0 +1,1 @@
+import{t as e}from"./pageLoad.LX6shjCx.js";e(()=>{let e=document.querySelector(`[data-outdate-blockquote]`);if(!e)return;let t=e.dataset.postDate,n=Number(e.dataset.daysAgo);t&&Number.isFinite(n)&&Math.ceil((Date.now()-new Date(t).getTime())/864e5)>=n&&(e.style.display=`flow-root`)});

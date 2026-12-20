@@ -1,0 +1,1 @@
+import{t as e}from"./pageLoad.LX6shjCx.js";e(()=>{window.loadScript(`https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js`,`busuanzi-script`)});
